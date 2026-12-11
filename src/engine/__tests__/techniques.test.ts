@@ -231,6 +231,69 @@ describe('X-Wing', () => {
   });
 });
 
+describe('XY-Wing', () => {
+  it('finds the known grid', () => {
+    // Pivot r0c6 {1,6}; wings r1c8 {1,3} and r8c6 {3,6}; cells seeing both wings lose 3.
+    expect(firstStep(TECHNIQUE_GRIDS.xyWing, 'xyWing')).toEqual({
+      kind: 'eliminate',
+      technique: 'xyWing',
+      cells: [6, 17, 78],
+      digits: [1, 3, 6],
+      units: [],
+      groups: [[6], [17, 78]],
+      eliminations: elim([62, 80], 3),
+    });
+  });
+});
+
+describe('Swordfish', () => {
+  it('finds the known grid', () => {
+    // 6 in rows 0, 5, 7 fits only in columns 2, 6, 7.
+    expect(firstStep(TECHNIQUE_GRIDS.swordfish, 'swordfish')).toEqual({
+      kind: 'eliminate',
+      technique: 'swordfish',
+      cells: [2, 6, 51, 52, 65, 70],
+      digits: [6],
+      units: [0, 5, 7, 11, 15, 16],
+      eliminations: elim([11, 16, 20, 74, 78, 79], 6),
+    });
+  });
+});
+
+describe('simple coloring', () => {
+  it('wrap: removes a colour whose cells see each other', () => {
+    // r1c4 and r3c4 share a colour and a column, so that whole colour is not 5.
+    expect(firstStep(TECHNIQUE_GRIDS.simpleColoringWrap, 'simpleColoring')).toEqual({
+      kind: 'eliminate',
+      technique: 'simpleColoring',
+      cells: [13, 15, 25, 31, 34, 42],
+      digits: [5],
+      units: [1, 3, 15, 16, 20, 23],
+      groups: [
+        [13, 25, 31, 42],
+        [15, 34],
+      ],
+      eliminations: elim([13, 25, 31, 42], 5),
+    });
+  });
+
+  it('trap: removes the digit from a cell that sees both colours', () => {
+    // r8c0 sees r8c7 (colour A) and r4c0 (colour B).
+    expect(firstStep(TECHNIQUE_GRIDS.simpleColoringTrap, 'simpleColoring')).toEqual({
+      kind: 'eliminate',
+      technique: 'simpleColoring',
+      cells: [28, 34, 36, 51, 79],
+      digits: [1],
+      units: [3, 16, 21, 23],
+      groups: [
+        [28, 51, 79],
+        [34, 36],
+      ],
+      eliminations: elim([72], 1),
+    });
+  });
+});
+
 describe('soundness on the known grids', () => {
   it.each(Object.entries(TECHNIQUE_GRIDS))(
     '%s: solves it, never against the solution',

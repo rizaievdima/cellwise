@@ -3,7 +3,7 @@
 `[ ]` todo · `[x]` done. **(manual)** = Dmytro does it (accounts, payments, consoles).
 Claude Code ticks coding items after their "Done when" is met and adds a one-line note if anything changed.
 
-Progress: stage 0 — 0/8 · 1 — 6/6 · 2 — 7/9 · 3 — 0/4 · 4 — 0/11 · 5 — 0/7 · 6 — 0/4 · 7 — 0/4
+Progress: stage 0 — 0/8 · 1 — 6/6 · 2 — 8/9 · 3 — 0/4 · 4 — 0/11 · 5 — 0/7 · 6 — 0/4 · 7 — 0/4
 
 ## 0. Accounts and admin (manual, in parallel with code)
 
@@ -52,7 +52,8 @@ Progress: stage 0 — 0/8 · 1 — 6/6 · 2 — 7/9 · 3 — 0/4 · 4 — 0/11 �
   Note: `Step` is now a union — placements `{ kind: 'place', … digit }` and eliminations `{ kind: 'eliminate', … digits, units, eliminations }`. `pointingPair` also covers pointing triples. Known grids come from a seeded search over random minimal puzzles; every step is checked against the solution.
 - [x] 2.7 Triples, box/line reduction, X-Wing.
   Note: naked and hidden triples share the subset code with pairs; X-Wing is the size-2 case of a generic fish (`findFish`). A seeded run over 4000 random minimal puzzles had no step that contradicts the solution.
-- [ ] 2.8 XY-Wing, Swordfish, simple chains.
+- [x] 2.8 XY-Wing, Swordfish, simple chains.
+  Note: simple chains are implemented as simple coloring (both wrap and trap). Swordfish is the size-3 fish. XY-Wing and coloring steps carry `groups` (pivot / wings, colour A / colour B) for hint drawing. Seeded run over 4000 random minimal puzzles: no step contradicts the solution.
 - [ ] 2.9 Rater: difficulty = hardest technique used; needs guessing → rejected.
 
 Done when (each item): unit tests pass, including at least one known grid per technique.

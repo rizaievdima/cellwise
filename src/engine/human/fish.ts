@@ -69,3 +69,4 @@ export function findFish(
 }
 
 export const findXWing = (state: SolverState) => findFish(state, 2, 'xWing');
+export const findSwordfish = (state: SolverState) => findFish(state, 3, 'swordfish');

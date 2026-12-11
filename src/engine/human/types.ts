@@ -9,7 +9,10 @@ export type EliminationTechnique =
   | 'boxLineReduction'
   | 'nakedTriple'
   | 'hiddenTriple'
-  | 'xWing';
+  | 'xWing'
+  | 'xyWing'
+  | 'swordfish'
+  | 'simpleColoring';
 
 /** Techniques the human-style solver knows. */
 export type Technique = PlacementTechnique | EliminationTechnique;
@@ -39,8 +42,13 @@ export interface EliminationStep {
   readonly cells: readonly number[];
   /** The digits the pattern is about, ascending. */
   readonly digits: readonly number[];
-  /** The units the pattern lives in (0–8 rows, 9–17 columns, 18–26 boxes). */
+  /** The units the pattern lives in (0–8 rows, 9–17 columns, 18–26 boxes); empty for XY-Wing. */
   readonly units: readonly number[];
+  /**
+   * Cells with different roles, when the pattern has them:
+   * XY-Wing `[[pivot], [wing, wing]]`; simple coloring `[colour A, colour B]`.
+   */
+  readonly groups?: readonly (readonly number[])[];
   /** Candidates removed by this step, sorted by cell, then digit. Never empty. */
   readonly eliminations: readonly Elimination[];
 }

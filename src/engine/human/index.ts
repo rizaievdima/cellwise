@@ -4,12 +4,14 @@
  */
 import type { Grid } from '../board';
 import { isFilled } from '../validate';
-import { findXWing } from './fish';
+import { findSimpleColoring } from './coloring';
+import { findSwordfish, findXWing } from './fish';
 import { findBoxLineReduction, findPointingPair } from './intersections';
 import { findHiddenSingle, findNakedSingle } from './singles';
 import { applyStep, createSolverState } from './state';
 import { findHiddenPair, findHiddenTriple, findNakedPair, findNakedTriple } from './subsets';
 import type { Difficulty, SolverState, Step, Technique } from './types';
+import { findXYWing } from './wings';
 
 export type {
   Difficulty,
@@ -33,7 +35,9 @@ export {
   findNakedTriple,
 } from './subsets';
 export { findBoxLineReduction, findPointingPair } from './intersections';
-export { findFish, findXWing } from './fish';
+export { findFish, findSwordfish, findXWing } from './fish';
+export { findXYWing } from './wings';
+export { findSimpleColoring } from './coloring';
 
 export interface TechniqueInfo {
   technique: Technique;
@@ -52,6 +56,9 @@ export const TECHNIQUES: readonly TechniqueInfo[] = [
   { technique: 'nakedTriple', level: 'hard', find: findNakedTriple },
   { technique: 'hiddenTriple', level: 'hard', find: findHiddenTriple },
   { technique: 'xWing', level: 'hard', find: findXWing },
+  { technique: 'xyWing', level: 'expert', find: findXYWing },
+  { technique: 'swordfish', level: 'expert', find: findSwordfish },
+  { technique: 'simpleColoring', level: 'expert', find: findSimpleColoring },
 ];
 
 /** The easiest next step, or `null` when no allowed technique applies. */
