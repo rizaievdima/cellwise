@@ -3,7 +3,7 @@
 `[ ]` todo · `[x]` done. **(manual)** = Dmytro does it (accounts, payments, consoles).
 Claude Code ticks coding items after their "Done when" is met and adds a one-line note if anything changed.
 
-Progress: stage 0 — 0/8 · 1 — 6/6 · 2 — 9/9 · 3 — 1/4 · 4 — 0/11 · 5 — 0/7 · 6 — 0/4 · 7 — 0/4
+Progress: stage 0 — 0/8 · 1 — 6/6 · 2 — 9/9 · 3 — 2/4 · 4 — 0/11 · 5 — 0/7 · 6 — 0/4 · 7 — 0/4
 
 ## 0. Accounts and admin (manual, in parallel with code)
 
@@ -63,7 +63,8 @@ Done when (each item): unit tests pass, including at least one known grid per te
 
 - [x] 3.1 `tools/generator`: random full grid (randomized backtracking) + symmetric clue removal with uniqueness check.
   Note: `generate.ts` (`randomFullGrid`, `removeClues`, `generatePuzzle`), `symmetry.ts` (`rot180` default, also `rot90`, `mirror`, `diagonal`, `none`), seeded `random.ts`; `tsx` added as a dev dependency. One pass over the orbits leaves a puzzle minimal for its symmetry; `minClues` stops earlier. About 1 ms per puzzle. Seeded sample of 2000 `rot180` puzzles: easy 67%, medium 8%, hard 0.9%, expert 7.5%, rejected 17%.
-- [ ] 3.2 Rate and bucket into Easy / Medium / Hard / Expert, 2000 each; dedupe by canonical form.
+- [x] 3.2 Rate and bucket into Easy / Medium / Hard / Expert, 2000 each; dedupe by canonical form.
+  Note: `bank.ts` builds each level from its own seeded stream and keeps candidates rated at that level. Added a clue floor per level (`LEVEL_PLANS`): Easy 34–38, Medium 28–31, Hard and Expert minimal — minimal Easy puzzles have only ~27 clues. `canonical.ts`: minlex over row/column/band/stack moves, transposition and relabelling (~2 ms per puzzle). Full run, seed 2026: 4.5 min, 0 duplicates; clues avg Easy 36.3, Medium 29.5, Hard 27.2, Expert 27.6; Hard yield 0.9% (230k candidates).
 - [ ] 3.3 Write `src/puzzles/*.json` (about 1.4 MB in total) + loader that picks an unplayed puzzle id.
 - [ ] 3.4 Validation script re-checks every puzzle: unique solution and its rated level.
   Done when: the script passes on the full bank and runs in CI.
