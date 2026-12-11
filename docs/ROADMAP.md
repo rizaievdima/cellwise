@@ -3,7 +3,7 @@
 `[ ]` todo · `[x]` done. **(manual)** = Dmytro does it (accounts, payments, consoles).
 Claude Code ticks coding items after their "Done when" is met and adds a one-line note if anything changed.
 
-Progress: stage 0 — 0/8 · 1 — 6/6 · 2 — 9/9 · 3 — 4/4 · 4 — 8/11 · 5 — 0/7 · 6 — 0/4 · 7 — 0/4
+Progress: stage 0 — 0/8 · 1 — 6/6 · 2 — 9/9 · 3 — 4/4 · 4 — 9/11 · 5 — 0/7 · 6 — 0/4 · 7 — 0/4
 
 ## 0. Accounts and admin (manual, in parallel with code)
 
@@ -89,7 +89,8 @@ Done when (each item): unit tests pass, including at least one known grid per te
   Note: opens on the tab of the current (or last) game's level, Easy otherwise. "Played" counts every dealt game, so a game in progress lowers the win %; times show "—" until the first win. Shared `PageHeader` (back + title) for Stats and Settings; back falls back to Home.
 - [x] 4.8 Settings: mistake limit, highlights, sounds, haptics, theme, purchases, privacy rows.
   Note: paper switches drawn to the mockup instead of the platform `Switch` (role switch for screen readers). Remove ads, Restore purchases and Ad privacy choices show "Coming soon" until 5.6 / 5.1; Privacy policy waits on its URL (0.5, manual). The Remove ads price pill appears with RevenueCat in 5.6. Dark and System are saved but look like Light until 4.11; Sounds has no sounds yet.
-- [ ] 4.9 Wallet store (`balance`, `earn`, `spend`) used by Hint and Second chance.
+- [x] 4.9 Wallet store (`balance`, `earn`, `spend`) used by Hint and Second chance.
+  Note: one numeric balance (persisted, key `wallet`) and `PRICES` (hint 1, second chance 1). The game store's `hint()` and `secondChance()` spend from it and do nothing when it is short; `payFor(item, apply)` in `src/ads/rewarded.ts` shows a rewarded ad only when the balance is short and earns the price first. `showRewarded()` gives the reward at once until 5.3.
 - [ ] 4.10 Haptics and small animations (digit placed, row / column / box completed).
 - [ ] 4.11 Dark theme.
 

@@ -12,6 +12,7 @@ import {
 } from '../game';
 import { useStats } from '../stats';
 import { getStorage } from '../storage';
+import { useWallet } from '../wallet';
 
 const ENTRY: PuzzleEntry = { id: 'easy-0001', p: EASY.puzzle, s: EASY.solution };
 const T0 = 1_000_000;
@@ -40,6 +41,7 @@ function fillAllBut(except: number) {
 beforeEach(() => {
   useGame.setState(initialGameState);
   useStats.getState().reset();
+  useWallet.getState().reset();
   getStorage().remove('game');
 });
 
@@ -145,18 +147,27 @@ describe('moves', () => {
     expect(session().game.mistakes).toBe(1);
   });
 
-  it('reveals the selected cell for a hint', () => {
+  it('reveals the selected cell for a hint paid from the wallet', () => {
     startEasy();
     const { select, hint } = useGame.getState();
-    hint(); // nothing selected
-    select(2); // a given
-    hint();
-    expect(session().hintsUsed).toBe(0);
     select(0);
-    hint();
+    expect(hint()).toBe(false); // nothing in the wallet
+    expect(session().game.board.values[0]).toBe(0);
+
+    useWallet.getState().earn(1);
+    select(null);
+    expect(hint()).toBe(false); // nothing selected
+    select(2); // a given
+    expect(hint()).toBe(false);
+    expect(session().hintsUsed).toBe(0);
+    expect(useWallet.getState().balance).toBe(1);
+
+    select(0);
+    expect(hint()).toBe(true);
     expect(session().game.board.values[0]).toBe(4);
     expect(session().hintsUsed).toBe(1);
     expect(session().game.mistakes).toBe(0);
+    expect(useWallet.getState().balance).toBe(0);
   });
 });
 
@@ -276,6 +287,7 @@ describe('stats', () => {
     startEasy();
     fillAllBut(0);
     useGame.getState().select(0);
+    useWallet.getState().earn(1);
     useGame.getState().hint(T0);
     expect(session().result).toBeDefined();
     expect(easy().won).toBe(1);
@@ -309,20 +321,30 @@ describe('mistake limit', () => {
     expect(isOutOfMistakes(session(), false)).toBe(false);
   });
 
-  it('allows one more mistake per second chance', () => {
+  it('allows one more mistake per second chance paid from the wallet', () => {
     startEasy();
-    mistakes(3);
-    useGame.getState().secondChance();
+    useWallet.getState().earn(1);
+    mistakes(2);
+    expect(useGame.getState().secondChance()).toBe(false); // mistakes not used up yet
+    mistakes(1);
+    useWallet.getState().spend(1);
+    expect(useGame.getState().secondChance()).toBe(false); // nothing in the wallet
+    expect(mistakeAllowance(session())).toBe(3);
+
+    useWallet.getState().earn(1);
+    expect(useGame.getState().secondChance()).toBe(true);
+    expect(useWallet.getState().balance).toBe(0);
     expect(mistakeAllowance(session())).toBe(4);
     expect(isOutOfMistakes(session(), true)).toBe(false);
-    mistakes(1);
+    useGame.getState().input(8); // the cell holds 5: another wrong digit
     expect(isOutOfMistakes(session(), true)).toBe(true);
   });
 
   it('starts over with no extra lives after a restart', () => {
     startEasy();
     mistakes(3);
-    useGame.getState().secondChance();
+    useWallet.getState().earn(1);
+    expect(useGame.getState().secondChance()).toBe(true);
     useGame.getState().restart();
     expect(mistakeAllowance(session())).toBe(3);
   });

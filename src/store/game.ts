@@ -21,6 +21,7 @@ import {
 import { pickPuzzle, type PuzzleEntry } from '@/puzzles';
 
 import { useStats } from './stats';
+import { PRICES, useWallet } from './wallet';
 import { persistStorage } from './storage';
 
 /** Mistakes that end the game while the limit is on (Settings). */
@@ -80,10 +81,13 @@ export interface GameActions {
   toggleNotesMode: () => void;
   pause: () => void;
   resume: () => void;
-  /** Reveal the correct digit in the selected cell. */
-  hint: (now?: number) => void;
-  /** One more mistake allowed, keeping the board as it is (after a rewarded ad). */
-  secondChance: () => void;
+  /** Reveal the correct digit in the selected cell, paid from the wallet. False if not done. */
+  hint: (now?: number) => boolean;
+  /**
+   * Once mistakes are used up: one more allowed, keeping the board as it is. Paid from the
+   * wallet. False if not done.
+   */
+  secondChance: () => boolean;
   /** The game screen runs the clock while it is in front, the app is active and not paused. */
   stopClock: (now?: number) => void;
   startClock: (now?: number) => void;
@@ -220,15 +224,19 @@ export const useGame = create<GameStore>()(
 
       hint: (now = Date.now()) => {
         const { session, selected } = get();
-        if (!session || selected === null || isLocked(session.game, selected)) return;
+        if (!session || selected === null || isLocked(session.game, selected)) return false;
+        if (!useWallet.getState().spend(PRICES.hint)) return false;
         const game = setDigit(session.game, selected, session.game.solution[selected]);
         set({ session: { ...withGame(session, game, now), hintsUsed: session.hintsUsed + 1 } });
+        return true;
       },
 
       secondChance: () => {
         const { session } = get();
-        if (!session) return;
+        if (!session || !isOutOfMistakes(session, true)) return false;
+        if (!useWallet.getState().spend(PRICES.secondChance)) return false;
         set({ session: { ...session, extraLives: (session.extraLives ?? 0) + 1 } });
+        return true;
       },
 
       stopClock: (now = Date.now()) => {

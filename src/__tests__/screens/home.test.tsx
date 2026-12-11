@@ -5,6 +5,7 @@ import { EASY } from '@/engine/__tests__/fixtures';
 import { initialGameState, useGame } from '@/store/game';
 import { defaultSettings, useSettings } from '@/store/settings';
 import { useStats } from '@/store/stats';
+import { useWallet } from '@/store/wallet';
 
 import HomeScreen from '../../../app/index';
 
@@ -71,10 +72,13 @@ describe('home screen', () => {
 
   it('counts second chances in the mistakes', async () => {
     startMedium();
+    useGame.getState().select(0);
+    for (const d of [5, 6, 7]) useGame.getState().input(d);
+    useWallet.getState().earn(1);
     useGame.getState().secondChance();
     await render(<HomeScreen />);
     expect(screen.getByTestId('home-continue')).toHaveAccessibleName(
-      'Continue, Medium · 00:00 · 0 of 4 mistakes',
+      'Continue, Medium · 00:00 · 3 of 4 mistakes',
     );
   });
 

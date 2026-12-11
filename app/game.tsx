@@ -2,6 +2,7 @@ import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 
+import { payFor } from '@/ads/rewarded';
 import { DIFFICULTIES, canUndo, isLocked, isSolved, type Difficulty } from '@/engine';
 import { elapsedOf, isOutOfMistakes, mistakeAllowance, useGame } from '@/store/game';
 import { useSettings } from '@/store/settings';
@@ -103,7 +104,7 @@ export default function GameScreen() {
         lost ? (
           <LoseSheet
             mistakes={game.mistakes}
-            onSecondChance={secondChance}
+            onSecondChance={() => void payFor('secondChance', secondChance)}
             onRestart={restart}
             onNewGame={() => newGame(session.level)}
           />
@@ -137,7 +138,7 @@ export default function GameScreen() {
         onUndo={undoMove}
         onErase={eraseSelected}
         onToggleNotes={toggleNotesMode}
-        onHint={() => hint()}
+        onHint={() => void payFor('hint', () => hint())}
       />
       <Keypad remaining={remaining} onDigit={(d) => input(d)} disabled={locked} />
     </Screen>
