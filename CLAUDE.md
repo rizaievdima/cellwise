@@ -56,7 +56,7 @@ docs/               SPEC.md, ROADMAP.md, design/
   - Hard: + triples, box/line reduction, X-Wing
   - Expert: + XY-Wing, Swordfish, simple chains
   - Needs guessing → rejected.
-- The human-style solver returns steps `{ technique, cells, digit }`; hints with explanations (v1.1) reuse it.
+- The human-style solver returns steps: placements `{ kind: 'place', technique, cells, digit }` and eliminations `{ kind: 'eliminate', technique, cells, digits, units, eliminations }`; hints with explanations (v1.1) reuse them.
 - Engine functions are pure and unit-tested, including at least one known grid per technique.
 
 ## Game rules (MVP)

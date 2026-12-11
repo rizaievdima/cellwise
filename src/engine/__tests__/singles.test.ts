@@ -51,7 +51,12 @@ describe('candidates', () => {
 
   it('updates peers when a digit is placed', () => {
     const state = createSolverState(HIDDEN_SINGLE);
-    const next = applyStep(state, { technique: 'hiddenSingle', cells: [0], digit: 1 });
+    const next = applyStep(state, {
+      kind: 'place',
+      technique: 'hiddenSingle',
+      cells: [0],
+      digit: 1,
+    });
     expect(next.values[0]).toBe(1);
     expect(next.candidates[0]).toBe(0);
     expect(digitsOf(next.candidates[indexOf(0, 8)])).not.toContain(1);
@@ -63,7 +68,12 @@ describe('candidates', () => {
 describe('naked single', () => {
   it('finds the only candidate of a cell', () => {
     const state = createSolverState(NAKED_SINGLE);
-    expect(findNakedSingle(state)).toEqual({ technique: 'nakedSingle', cells: [0], digit: 9 });
+    expect(findNakedSingle(state)).toEqual({
+      kind: 'place',
+      technique: 'nakedSingle',
+      cells: [0],
+      digit: 9,
+    });
     expect(findHiddenSingle(state)).toBeNull();
   });
 
@@ -76,6 +86,7 @@ describe('hidden single', () => {
   it('finds the only place for a digit in a box', () => {
     const state = createSolverState(HIDDEN_SINGLE);
     expect(findHiddenSingle(state)).toEqual({
+      kind: 'place',
       technique: 'hiddenSingle',
       cells: [0],
       digit: 1,
@@ -89,7 +100,13 @@ describe('hidden single', () => {
     // Box and column scans have nothing; row 4 misses only 5 at (4, 8).
     const grid = parseGrid('.'.repeat(36) + '12346789.' + '.'.repeat(36));
     const step = findHiddenSingle(createSolverState(grid));
-    expect(step).toEqual({ technique: 'hiddenSingle', cells: [indexOf(4, 8)], digit: 5, unit: 4 });
+    expect(step).toEqual({
+      kind: 'place',
+      technique: 'hiddenSingle',
+      cells: [indexOf(4, 8)],
+      digit: 5,
+      unit: 4,
+    });
   });
 });
 
@@ -113,6 +130,7 @@ describe('solveHuman', () => {
     expect(result.steps).toHaveLength(81 - 32);
     const placed = new Set<number>();
     for (const step of result.steps) {
+      if (step.kind !== 'place') throw new Error(`unexpected ${step.technique}`);
       expect(['hiddenSingle', 'nakedSingle']).toContain(step.technique);
       expect(step.digit).toBe(solution[step.cells[0]]);
       expect(placed.has(step.cells[0])).toBe(false);
@@ -122,10 +140,12 @@ describe('solveHuman', () => {
 
   it('stops without guessing when singles are not enough', () => {
     const solution = parseGrid(INKALA.solution);
-    const result = solveHuman(INKALA.puzzle);
+    const result = solveHuman(INKALA.puzzle, ['hiddenSingle', 'nakedSingle']);
     expect(result.solved).toBe(false);
     expect(result.values).toContain(0);
-    for (const step of result.steps) expect(step.digit).toBe(solution[step.cells[0]]);
+    for (const step of result.steps) {
+      if (step.kind === 'place') expect(step.digit).toBe(solution[step.cells[0]]);
+    }
   });
 
   it('leaves the input untouched', () => {

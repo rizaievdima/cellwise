@@ -4,21 +4,41 @@
  */
 import type { Grid } from '../board';
 import { isFilled } from '../validate';
+import { findPointingPair } from './intersections';
 import { findHiddenSingle, findNakedSingle } from './singles';
 import { applyStep, createSolverState } from './state';
-import type { SolverState, Step, Technique } from './types';
+import { findHiddenPair, findNakedPair } from './subsets';
+import type { Difficulty, SolverState, Step, Technique } from './types';
 
-export type { SolverState, Step, Technique } from './types';
+export type {
+  Difficulty,
+  Elimination,
+  EliminationStep,
+  EliminationTechnique,
+  PlacementStep,
+  PlacementTechnique,
+  SolverState,
+  Step,
+  Technique,
+} from './types';
 export { applyStep, createSolverState } from './state';
 export { findHiddenSingle, findNakedSingle } from './singles';
+export { findHiddenPair, findHiddenSubset, findNakedPair, findNakedSubset } from './subsets';
+export { findPointingPair } from './intersections';
 
-/** Techniques in the order they are tried (easiest first). */
-export const TECHNIQUES: readonly {
+export interface TechniqueInfo {
   technique: Technique;
-  find: (s: SolverState) => Step | null;
-}[] = [
-  { technique: 'hiddenSingle', find: findHiddenSingle },
-  { technique: 'nakedSingle', find: findNakedSingle },
+  level: Difficulty;
+  find: (state: SolverState) => Step | null;
+}
+
+/** Techniques in the order they are tried: by level, and within a level easiest first. */
+export const TECHNIQUES: readonly TechniqueInfo[] = [
+  { technique: 'hiddenSingle', level: 'easy', find: findHiddenSingle },
+  { technique: 'nakedSingle', level: 'easy', find: findNakedSingle },
+  { technique: 'pointingPair', level: 'medium', find: findPointingPair },
+  { technique: 'nakedPair', level: 'medium', find: findNakedPair },
+  { technique: 'hiddenPair', level: 'medium', find: findHiddenPair },
 ];
 
 /** The easiest next step, or `null` when no allowed technique applies. */

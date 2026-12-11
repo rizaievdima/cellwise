@@ -1,20 +1,45 @@
-/** Techniques the human-style solver knows, easiest first. */
-export type Technique = 'hiddenSingle' | 'nakedSingle';
+/** Puzzle levels, easiest first. A puzzle's level is the level of the hardest technique it needs. */
+export type Difficulty = 'easy' | 'medium' | 'hard' | 'expert';
 
-/**
- * One logical step. Hints (v1.1) explain these to the player.
- * Later techniques (2.6+) that remove candidates instead of placing a digit
- * will add an `eliminations` list.
- */
-export interface Step {
-  technique: Technique;
-  /** Cells the step is about. For a single: the one cell that gets `digit`. */
-  cells: number[];
-  /** For a single: the digit placed. */
-  digit: number;
-  /** Hidden single: the unit where `digit` has one place (0–8 rows, 9–17 columns, 18–26 boxes). */
-  unit?: number;
+export type PlacementTechnique = 'hiddenSingle' | 'nakedSingle';
+export type EliminationTechnique = 'pointingPair' | 'nakedPair' | 'hiddenPair';
+
+/** Techniques the human-style solver knows. */
+export type Technique = PlacementTechnique | EliminationTechnique;
+
+/** One candidate to remove: `digit` can no longer go in `cell`. */
+export interface Elimination {
+  readonly cell: number;
+  readonly digit: number;
 }
+
+/** A step that fills one cell. */
+export interface PlacementStep {
+  readonly kind: 'place';
+  readonly technique: PlacementTechnique;
+  /** The one cell that gets `digit`. */
+  readonly cells: readonly number[];
+  readonly digit: number;
+  /** Hidden single: the unit where `digit` has one place (0–8 rows, 9–17 columns, 18–26 boxes). */
+  readonly unit?: number;
+}
+
+/** A step that removes candidates without placing a digit. */
+export interface EliminationStep {
+  readonly kind: 'eliminate';
+  readonly technique: EliminationTechnique;
+  /** The cells that form the pattern, ascending. */
+  readonly cells: readonly number[];
+  /** The digits the pattern is about, ascending. */
+  readonly digits: readonly number[];
+  /** The units the pattern lives in (0–8 rows, 9–17 columns, 18–26 boxes). */
+  readonly units: readonly number[];
+  /** Candidates removed by this step, sorted by cell, then digit. Never empty. */
+  readonly eliminations: readonly Elimination[];
+}
+
+/** One logical step. Hints (v1.1) explain these to the player. */
+export type Step = PlacementStep | EliminationStep;
 
 /** Grid plus pencil-mark candidates (digit masks; 0 for filled cells). */
 export interface SolverState {

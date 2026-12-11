@@ -13,3 +13,13 @@ export const INKALA = {
 };
 
 export const EMPTY = '.'.repeat(81);
+
+/**
+ * Puzzles where a technique is needed, found by a seeded search over random minimal puzzles
+ * and checked against their solutions. Each one is fully solved by techniques up to its level.
+ */
+export const TECHNIQUE_GRIDS = {
+  pointingPair: '..2.8...5..6....3....74...85.8....7.........3.4.....92.9.5.......78....6.8...91..',
+  nakedPair: '...2....9.....8.5..89...1.2.23.........6.5..41..78...3.....1..7.67......4...7.59.',
+  hiddenPair: '........5...9.514.3.....2...7.89............7412........9..7....67..45.8.8.5....2',
+};
