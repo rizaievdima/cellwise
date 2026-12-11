@@ -31,3 +31,6 @@ jobs:
 
       - name: Test
         run: npm test -- --ci
+
+      - name: Validate puzzle bank
+        run: npm run validate:bank

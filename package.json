@@ -9,7 +9,8 @@
     "test": "jest",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
-    "generate": "tsx tools/generator/generateBank.ts"
+    "generate": "tsx tools/generator/generateBank.ts",
+    "validate:bank": "tsx tools/generator/validateBank.ts"
   },
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",

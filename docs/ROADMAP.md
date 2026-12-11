@@ -3,7 +3,7 @@
 `[ ]` todo · `[x]` done. **(manual)** = Dmytro does it (accounts, payments, consoles).
 Claude Code ticks coding items after their "Done when" is met and adds a one-line note if anything changed.
 
-Progress: stage 0 — 0/8 · 1 — 6/6 · 2 — 9/9 · 3 — 3/4 · 4 — 0/11 · 5 — 0/7 · 6 — 0/4 · 7 — 0/4
+Progress: stage 0 — 0/8 · 1 — 6/6 · 2 — 9/9 · 3 — 4/4 · 4 — 0/11 · 5 — 0/7 · 6 — 0/4 · 7 — 0/4
 
 ## 0. Accounts and admin (manual, in parallel with code)
 
@@ -67,8 +67,9 @@ Done when (each item): unit tests pass, including at least one known grid per te
   Note: `bank.ts` builds each level from its own seeded stream and keeps candidates rated at that level. Added a clue floor per level (`LEVEL_PLANS`): Easy 34–38, Medium 28–31, Hard and Expert minimal — minimal Easy puzzles have only ~27 clues. `canonical.ts`: minlex over row/column/band/stack moves, transposition and relabelling (~2 ms per puzzle). Full run, seed 2026: 4.5 min, 0 duplicates; clues avg Easy 36.3, Medium 29.5, Hard 27.2, Expert 27.6; Hard yield 0.9% (230k candidates).
 - [x] 3.3 Write `src/puzzles/*.json` (about 1.4 MB in total) + loader that picks an unplayed puzzle id.
   Note: `npm run generate` (seed 2026, about 4.5 min) writes one puzzle per line; 1.5 MB in total. Ids are `<level>-0001`… (`src/puzzles/format.ts`). Loader `src/puzzles/index.ts`: `getPuzzles` requires a level's JSON on first use, `findPuzzle(id)`, `pickPuzzle(level, played, random)` — a random unplayed puzzle, any once all are played. Storing played ids is for the game store (4.2).
-- [ ] 3.4 Validation script re-checks every puzzle: unique solution and its rated level.
+- [x] 3.4 Validation script re-checks every puzzle: unique solution and its rated level.
   Done when: the script passes on the full bank and runs in CI.
+  Note: `npm run validate:bank` (`tools/generator/validation.ts`) also checks the entry format and ids, that `s` is the solution, the count per level and canonical duplicates across the bank. About 16 s on the full bank; CI step after the tests.
 
 ## 4. Screens (match docs/design)
 
