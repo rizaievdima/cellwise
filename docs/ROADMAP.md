@@ -3,7 +3,7 @@
 `[ ]` todo · `[x]` done. **(manual)** = Dmytro does it (accounts, payments, consoles).
 Claude Code ticks coding items after their "Done when" is met and adds a one-line note if anything changed.
 
-Progress: stage 0 — 0/8 · 1 — 6/6 · 2 — 8/9 · 3 — 0/4 · 4 — 0/11 · 5 — 0/7 · 6 — 0/4 · 7 — 0/4
+Progress: stage 0 — 0/8 · 1 — 6/6 · 2 — 9/9 · 3 — 0/4 · 4 — 0/11 · 5 — 0/7 · 6 — 0/4 · 7 — 0/4
 
 ## 0. Accounts and admin (manual, in parallel with code)
 
@@ -54,7 +54,8 @@ Progress: stage 0 — 0/8 · 1 — 6/6 · 2 — 8/9 · 3 — 0/4 · 4 — 0/11 �
   Note: naked and hidden triples share the subset code with pairs; X-Wing is the size-2 case of a generic fish (`findFish`). A seeded run over 4000 random minimal puzzles had no step that contradicts the solution.
 - [x] 2.8 XY-Wing, Swordfish, simple chains.
   Note: simple chains are implemented as simple coloring (both wrap and trap). Swordfish is the size-3 fish. XY-Wing and coloring steps carry `groups` (pivot / wings, colour A / colour B) for hint drawing. Seeded run over 4000 random minimal puzzles: no step contradicts the solution.
-- [ ] 2.9 Rater: difficulty = hardest technique used; needs guessing → rejected.
+- [x] 2.9 Rater: difficulty = hardest technique used; needs guessing → rejected.
+  Note: `ratePuzzle` in `src/engine/rater.ts` also returns the solution and per-technique counts. A puzzle that logic fills completely is unique by construction. Seeded sample of 4000 random minimal puzzles (no symmetry): easy 43%, medium 16%, hard 1.7%, expert 10%, rejected 29% — Hard is rare, so 3.2 needs a much larger candidate pool (or a generator tuned for Hard) to reach 2000.
 
 Done when (each item): unit tests pass, including at least one known grid per technique.
 
