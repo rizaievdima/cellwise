@@ -22,9 +22,20 @@ export const strings = {
     settings: 'Settings',
   },
   home: {
+    continue: 'Continue',
     newGame: 'New game',
     stats: 'Stats',
     settings: 'Settings',
+    removeAds: 'Remove ads',
+    replaceTitle: 'Start a new game?',
+    replaceBody: (level: string) => `Your ${level} game in progress will end.`,
+    cancel: 'Cancel',
+  },
+  levelNotes: {
+    easy: 'Singles only',
+    medium: 'Pairs and pointing pairs',
+    hard: 'Triples, X-Wing',
+    expert: 'XY-Wing, Swordfish, chains',
   },
   settings: {
     sectionGame: 'Game',

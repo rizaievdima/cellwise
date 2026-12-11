@@ -3,7 +3,7 @@
 `[ ]` todo · `[x]` done. **(manual)** = Dmytro does it (accounts, payments, consoles).
 Claude Code ticks coding items after their "Done when" is met and adds a one-line note if anything changed.
 
-Progress: stage 0 — 0/8 · 1 — 6/6 · 2 — 9/9 · 3 — 4/4 · 4 — 5/11 · 5 — 0/7 · 6 — 0/4 · 7 — 0/4
+Progress: stage 0 — 0/8 · 1 — 6/6 · 2 — 9/9 · 3 — 4/4 · 4 — 6/11 · 5 — 0/7 · 6 — 0/4 · 7 — 0/4
 
 ## 0. Accounts and admin (manual, in parallel with code)
 
@@ -83,7 +83,8 @@ Done when (each item): unit tests pass, including at least one known grid per te
   Note: needed the stats store early (`src/store/stats.ts`, persisted): a dealt or restarted game counts as played, a win adds its time, and replacing or restarting an unfinished game ends the streak. The game screen opens `/win` 0.7 s after the last digit. The stamp also shows on a first win (previous best "—"). Shared `Button` (primary / secondary / link) and `DottedLeader` (SVG, since RN has no dotted single-side borders).
 - [x] 4.5 Three-mistakes bottom sheet: Second chance / Restart this puzzle / New game (rewarded stubbed for now).
   Note: the sheet slides up (RN `Animated`) over a dim scrim and hides the board from screen readers; the clock stops. Second chance adds an extra life per use (`extraLives`, so the header reads "3 of 4 mistakes" and the next sheet "Four mistakes."); it is not limited and calls the store directly until 4.9 / 5.3. New game deals another puzzle of the same level right away instead of going Home. With the limit off the sheet never shows.
-- [ ] 4.6 Home: Continue card, difficulty list, Stats / Settings / Remove ads, banner slot.
+- [x] 4.6 Home: Continue card, difficulty list, Stats / Settings / Remove ads, banner slot.
+  Note: Continue shows only for an unfinished game (level · time · mistakes, counting second chances). Picking a level while a game is in progress asks first (system alert: Cancel / New game), since the old game then counts as a loss for the streak. Remove ads shows "Coming soon" until 5.5. `src/ads/BannerSlot.tsx` renders nothing until 5.2.
 - [ ] 4.7 Stats per difficulty: played, won %, best and average time, current and best streak.
 - [ ] 4.8 Settings: mistake limit, highlights, sounds, haptics, theme, purchases, privacy rows.
 - [ ] 4.9 Wallet store (`balance`, `earn`, `spend`) used by Hint and Second chance.

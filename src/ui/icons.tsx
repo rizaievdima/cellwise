@@ -105,3 +105,66 @@ export function WavyLine({ width, color = colors.error }: { width: number; color
     </Svg>
   );
 }
+
+export const StatsIcon = (props: IconProps) => (
+  <StrokeIcon {...props} paths={['M4 18v-6M9 18V5M14 18V9M19 18v-4']} />
+);
+
+/** Three sliders; the knobs are filled with paper so the lines stop at them. */
+export function SettingsIcon({ color = colors.ink, size = 22 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 22 22" fill="none" aria-hidden>
+      <Path d="M3 6h16M3 11h16M3 16h16" stroke={color} strokeWidth={1.6} strokeLinecap="round" />
+      {[
+        [8, 6],
+        [14, 11],
+        [7, 16],
+      ].map(([cx, cy]) => (
+        <Circle
+          key={cx * 100 + cy}
+          cx={cx}
+          cy={cy}
+          r={2}
+          fill={colors.paper}
+          stroke={color}
+          strokeWidth={1.6}
+        />
+      ))}
+    </Svg>
+  );
+}
+
+export function NoAdsIcon({ color = colors.accent, size = 22 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 22 22" fill="none" aria-hidden>
+      <Circle cx={11} cy={11} r={8} stroke={color} strokeWidth={1.6} />
+      <Path d="M5.5 5.5l11 11" stroke={color} strokeWidth={1.6} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+/** Right arrow on a 20×20 grid. */
+export function ArrowIcon({ color = colors.ink, size = 20 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden>
+      <Path
+        d="M4 10h12M11 5l5 5-5 5"
+        stroke={color}
+        strokeWidth={1.6}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+/** A tiny 3×3 grid with the centre cell selected: the Continue card's mark. 36×36. */
+export function MiniGridIcon({ size = 36 }: { size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 36 36" fill="none" aria-hidden>
+      <Rect x={12.3} y={12.3} width={11.4} height={11.4} fill={colors.highlightSelected} />
+      <Rect x={1} y={1} width={34} height={34} stroke={colors.ink} strokeWidth={2} />
+      <Path d="M12.3 1v34M23.7 1v34M1 12.3h34M1 23.7h34" stroke={colors.ink} strokeWidth={1} />
+    </Svg>
+  );
+}
