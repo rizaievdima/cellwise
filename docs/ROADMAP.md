@@ -3,7 +3,7 @@
 `[ ]` todo · `[x]` done. **(manual)** = Dmytro does it (accounts, payments, consoles).
 Claude Code ticks coding items after their "Done when" is met and adds a one-line note if anything changed.
 
-Progress: stage 0 — 0/8 · 1 — 6/6 · 2 — 9/9 · 3 — 0/4 · 4 — 0/11 · 5 — 0/7 · 6 — 0/4 · 7 — 0/4
+Progress: stage 0 — 0/8 · 1 — 6/6 · 2 — 9/9 · 3 — 1/4 · 4 — 0/11 · 5 — 0/7 · 6 — 0/4 · 7 — 0/4
 
 ## 0. Accounts and admin (manual, in parallel with code)
 
@@ -61,7 +61,8 @@ Done when (each item): unit tests pass, including at least one known grid per te
 
 ## 3. Puzzle bank
 
-- [ ] 3.1 `tools/generator`: random full grid (randomized backtracking) + symmetric clue removal with uniqueness check.
+- [x] 3.1 `tools/generator`: random full grid (randomized backtracking) + symmetric clue removal with uniqueness check.
+  Note: `generate.ts` (`randomFullGrid`, `removeClues`, `generatePuzzle`), `symmetry.ts` (`rot180` default, also `rot90`, `mirror`, `diagonal`, `none`), seeded `random.ts`; `tsx` added as a dev dependency. One pass over the orbits leaves a puzzle minimal for its symmetry; `minClues` stops earlier. About 1 ms per puzzle. Seeded sample of 2000 `rot180` puzzles: easy 67%, medium 8%, hard 0.9%, expert 7.5%, rejected 17%.
 - [ ] 3.2 Rate and bucket into Easy / Medium / Hard / Expert, 2000 each; dedupe by canonical form.
 - [ ] 3.3 Write `src/puzzles/*.json` (about 1.4 MB in total) + loader that picks an unplayed puzzle id.
 - [ ] 3.4 Validation script re-checks every puzzle: unique solution and its rated level.
