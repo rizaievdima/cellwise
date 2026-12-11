@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import type { ComponentType } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, Text, View } from 'react-native';
 
 import { BannerSlot } from '@/ads/BannerSlot';
 import { DIFFICULTIES, isSolved, type Difficulty } from '@/engine';
@@ -10,9 +10,11 @@ import { strings } from '@/strings';
 import { Screen } from '@/ui/Screen';
 import { formatTime, mistakesText } from '@/ui/game/model';
 import { ArrowIcon, MiniGridIcon, NoAdsIcon, SettingsIcon, StatsIcon } from '@/ui/icons';
-import { colors, fonts, layout, type } from '@/ui/theme';
+import { fonts, layout } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/useTheme';
 
 function ContinueCard({ detail, onPress }: { detail: string; onPress: () => void }) {
+  const styles = useStyles();
   return (
     <Pressable
       testID="home-continue"
@@ -33,6 +35,7 @@ function ContinueCard({ detail, onPress }: { detail: string; onPress: () => void
 
 /** Four squares, filled up to the level: a quick read of difficulty. */
 function LevelMarks({ level }: { level: Difficulty }) {
+  const styles = useStyles();
   const filled = DIFFICULTIES.indexOf(level) + 1;
   return (
     <View style={styles.marks} aria-hidden>
@@ -56,6 +59,8 @@ function MenuButton({
   accent?: boolean;
   testID: string;
 }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const color = accent ? colors.accent : colors.ink;
   return (
     <Pressable
@@ -76,6 +81,8 @@ function MenuButton({
 }
 
 export default function HomeScreen() {
+  const { type } = useTheme();
+  const styles = useStyles();
   const router = useRouter();
   const session = useGame((s) => s.session);
   const newGame = useGame((s) => s.newGame);
@@ -173,7 +180,7 @@ export default function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors, type) => ({
   screen: { paddingTop: 16, paddingBottom: 16 },
   title: { ...type.display, letterSpacing: -0.4, lineHeight: 44 },
   tagline: { marginTop: 6 },
@@ -231,4 +238,4 @@ const styles = StyleSheet.create({
   },
   menuLabel: { fontFamily: fonts.sansMedium, fontSize: 13, lineHeight: 16 },
   menuLabelAccent: { fontFamily: fonts.sansSemiBold },
-});
+}));

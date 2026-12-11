@@ -1,10 +1,11 @@
 import { StyleSheet } from 'react-native';
 import Svg, { Circle, Defs, Pattern, Rect } from 'react-native-svg';
 
-import { colors } from './theme';
+import { useTheme } from './useTheme';
 
 /** The paper background: flat colour with a faint dot grain (5 px grid), as in the mockups. */
 export function Paper() {
+  const { colors } = useTheme();
   return (
     <Svg style={[StyleSheet.absoluteFill, { backgroundColor: colors.paper }]} aria-hidden>
       <Defs>

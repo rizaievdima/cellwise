@@ -1,9 +1,10 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { strings } from '@/strings';
 
 import { BackIcon, PauseIcon, PlayIcon } from '../icons';
-import { colors, fonts } from '../theme';
+import { fonts } from '../theme';
+import { makeStyles } from '../useTheme';
 
 /** Back, level with time and mistakes, Pause (Resume while paused). */
 export function GameHeader({
@@ -19,6 +20,7 @@ export function GameHeader({
   onBack: () => void;
   onPause: () => void;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.header}>
       <Pressable
@@ -51,7 +53,7 @@ export function GameHeader({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   header: {
     height: 48,
     flexDirection: 'row',
@@ -68,4 +70,4 @@ const styles = StyleSheet.create({
     color: colors.graphite,
     fontVariant: ['tabular-nums'],
   },
-});
+}));

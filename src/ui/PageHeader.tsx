@@ -4,11 +4,12 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { strings } from '@/strings';
 
 import { BackIcon } from './icons';
-import { type } from './theme';
+import { useTheme } from './useTheme';
 
 /** Back arrow and page title, as on Stats and Settings. Back falls back to Home. */
 export function PageHeader({ title }: { title: string }) {
   const router = useRouter();
+  const { type } = useTheme();
   return (
     <View style={styles.header}>
       <Pressable

@@ -1,10 +1,11 @@
 import type { ComponentType } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { strings } from '@/strings';
 
 import { EraseIcon, HintIcon, NotesIcon, PlayGlyph, UndoIcon } from '../icons';
-import { colors, fonts, layout } from '../theme';
+import { fonts, layout } from '../theme';
+import { makeStyles, useTheme } from '../useTheme';
 
 interface ActionProps {
   label: string;
@@ -29,6 +30,8 @@ function Action({
   rewarded = false,
   testID,
 }: ActionProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const color = disabled ? colors.inkMuted : active ? colors.accent : colors.ink;
   return (
     <Pressable
@@ -68,6 +71,7 @@ export interface ActionsRowProps {
 
 /** Undo, Erase, Notes (toggle), Hint (rewarded). */
 export function ActionsRow({ disabled = false, ...props }: ActionsRowProps) {
+  const styles = useStyles();
   return (
     <View style={styles.row}>
       <Action
@@ -105,7 +109,7 @@ export function ActionsRow({ disabled = false, ...props }: ActionsRowProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   row: { flexDirection: 'row', gap: 8 },
   action: {
     flex: 1,
@@ -130,4 +134,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   badgeDisabled: { backgroundColor: colors.inkMuted },
-});
+}));

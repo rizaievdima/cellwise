@@ -1,10 +1,11 @@
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { useSettings, type BooleanSetting, type ThemePreference } from '@/store/settings';
 import { strings } from '@/strings';
 import { PageHeader } from '@/ui/PageHeader';
 import { Screen } from '@/ui/Screen';
-import { colors, fonts, layout, type } from '@/ui/theme';
+import { fonts, layout } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/useTheme';
 
 const toggles: { key: BooleanSetting; label: string }[] = [
   { key: 'mistakeLimit', label: strings.settings.mistakeLimit },
@@ -25,6 +26,7 @@ const comingSoon = (title: string) => () => Alert.alert(title, strings.common.co
 
 /** Paper switch: an accent pill with a light knob when on, an ink outline when off. */
 function SwitchMark({ on }: { on: boolean }) {
+  const styles = useStyles();
   return (
     <View style={[styles.switch, on ? styles.switchOn : styles.switchOff]} aria-hidden>
       <View style={on ? styles.knobOn : styles.knobOff} />
@@ -33,6 +35,7 @@ function SwitchMark({ on }: { on: boolean }) {
 }
 
 function ToggleRow({ setting, label }: { setting: BooleanSetting; label: string }) {
+  const styles = useStyles();
   const value = useSettings((s) => s[setting]);
   const toggle = useSettings((s) => s.toggle);
   return (
@@ -51,6 +54,7 @@ function ToggleRow({ setting, label }: { setting: BooleanSetting; label: string 
 }
 
 function ThemePicker() {
+  const styles = useStyles();
   const theme = useSettings((s) => s.theme);
   const setTheme = useSettings((s) => s.setTheme);
   return (
@@ -93,6 +97,7 @@ function LinkRow({
   onPress: () => void;
   testID: string;
 }) {
+  const styles = useStyles();
   return (
     <Pressable
       testID={testID}
@@ -106,6 +111,8 @@ function LinkRow({
 }
 
 function Section({ title }: { title: string }) {
+  const { type } = useTheme();
+  const styles = useStyles();
   return (
     <Text style={[type.label, styles.section]} accessibilityRole="header">
       {title}
@@ -114,6 +121,7 @@ function Section({ title }: { title: string }) {
 }
 
 export default function SettingsScreen() {
+  const styles = useStyles();
   return (
     <Screen style={styles.screen}>
       <PageHeader title={strings.screens.settings} />
@@ -154,7 +162,7 @@ export default function SettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   screen: { paddingTop: 6, paddingBottom: 0 },
   content: { paddingBottom: 32 },
   section: { marginTop: 16, marginBottom: 4 },
@@ -203,4 +211,4 @@ const styles = StyleSheet.create({
   segmentSelected: { backgroundColor: colors.ink },
   segmentText: { fontFamily: fonts.sans, fontSize: 14, lineHeight: 20, color: colors.ink },
   segmentTextSelected: { fontFamily: fonts.sansSemiBold, color: colors.sheet },
-});
+}));

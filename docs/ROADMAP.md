@@ -3,7 +3,7 @@
 `[ ]` todo · `[x]` done. **(manual)** = Dmytro does it (accounts, payments, consoles).
 Claude Code ticks coding items after their "Done when" is met and adds a one-line note if anything changed.
 
-Progress: stage 0 — 0/8 · 1 — 6/6 · 2 — 9/9 · 3 — 4/4 · 4 — 10/11 · 5 — 0/7 · 6 — 0/4 · 7 — 0/4
+Progress: stage 0 — 0/8 · 1 — 6/6 · 2 — 9/9 · 3 — 4/4 · 4 — 11/11 · 5 — 0/7 · 6 — 0/4 · 7 — 0/4
 
 ## 0. Accounts and admin (manual, in parallel with code)
 
@@ -93,7 +93,8 @@ Done when (each item): unit tests pass, including at least one known grid per te
   Note: one numeric balance (persisted, key `wallet`) and `PRICES` (hint 1, second chance 1). The game store's `hint()` and `secondChance()` spend from it and do nothing when it is short; `payFor(item, apply)` in `src/ads/rewarded.ts` shows a rewarded ad only when the balance is short and earns the price first. `showRewarded()` gives the reward at once until 5.3.
 - [x] 4.10 Haptics and small animations (digit placed, row / column / box completed).
   Note: `expo-haptics` added (native: needs a new dev build). Light tap for a right digit, firmer one when it completes a row / column / box, error and success notifications for a mistake and the solving move; off with the Haptics setting. Feedback comes from a store subscription (`useMoveFeedback`), so hints count and undo / restart do not. The placed digit springs in and completed units flash in a wave from it. Animations use React Native's `Animated` with the native driver, like the 4.5 sheet, so `react-native-reanimated` is not added yet. Not yet felt on a device.
-- [ ] 4.11 Dark theme.
+- [x] 4.11 Dark theme.
+  Note: no mockup, so the night palette is derived from the light tokens (warm charcoal paper, light ink, lighter ink-blue and red pencil) and checked for contrast in tests. Every component moved from static `colors` / `type` to `makeStyles()` / `useTheme()`; the grid passes its styles down so the 81 cells don't each subscribe. System follows the device: `userInterfaceStyle` is now `automatic` in `app.config.ts` (native setting, so it needs the new dev build). The status bar flips with the theme. Not yet seen on a device.
 
 Done when (stage): a full game can be played from Home to Win screen offline on a device.
 

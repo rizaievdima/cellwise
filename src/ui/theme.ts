@@ -1,10 +1,10 @@
 import type { TextStyle } from 'react-native';
 
 /**
- * Paper-style design tokens (see CLAUDE.md → Design).
- * The dark theme will provide the same keys with different values.
+ * Paper-style design tokens (see CLAUDE.md → Design). Components take them from `useTheme()`
+ * or `makeStyles()` (src/ui/useTheme.ts), never from here, so the dark palette applies.
  */
-export const colors = {
+export const lightColors = {
   /** Background (the mockups add a subtle dot grain on top). */
   paper: '#F5F1E8',
   /** Dot grain on the paper background. */
@@ -31,10 +31,39 @@ export const colors = {
   highlightPeers: '#F1EAD3',
   highlightSameDigit: '#DCE3F0',
   highlightError: '#F2D9D3',
+  /** Dims the screen under a bottom sheet. */
+  scrim: 'rgba(31, 29, 26, 0.45)',
 } as const;
 
-export type ColorToken = keyof typeof colors;
-export type Palette = Record<ColorToken, string>;
+export type ColorToken = keyof typeof lightColors;
+export type Palette = Readonly<Record<ColorToken, string>>;
+
+/**
+ * Night paper: warm charcoal sheets, light ink. Same roles as the light palette; text and
+ * digits keep at least 4.5:1 on their backgrounds (large digits on highlights at least 3:1).
+ */
+export const darkColors: Palette = {
+  paper: '#1B1A17',
+  grain: 'rgba(255, 240, 210, 0.035)',
+  sheet: '#24221E',
+  ink: '#ECE6D9',
+  graphite: '#ABA395',
+  rule: '#4A453C',
+  accent: '#8FA9DC',
+  inkMuted: '#7A7366',
+  leader: '#6B655A',
+  inkSoft: '#D2CBBE',
+  error: '#E58A79',
+  highlightSelected: '#4F431D',
+  highlightPeers: '#2E2B25',
+  highlightSameDigit: '#283246',
+  highlightError: '#4A2A25',
+  scrim: 'rgba(0, 0, 0, 0.55)',
+};
+
+export type Scheme = 'light' | 'dark';
+
+export const palettes: Record<Scheme, Palette> = { light: lightColors, dark: darkColors };
 
 /**
  * Font family names. Custom fonts on Android ignore `fontWeight`,
@@ -59,21 +88,24 @@ export const layout = {
   screenPadding: 24,
 } as const;
 
-/** Type scale taken from the mockups in docs/design. */
-export const type = {
-  display: { fontFamily: fonts.serifSemiBold, fontSize: 40, lineHeight: 44, color: colors.ink },
-  title: { fontFamily: fonts.serifSemiBold, fontSize: 28, lineHeight: 34, color: colors.ink },
-  heading: { fontFamily: fonts.serifSemiBold, fontSize: 20, lineHeight: 26, color: colors.ink },
-  item: { fontFamily: fonts.serifSemiBold, fontSize: 19, lineHeight: 24, color: colors.ink },
-  body: { fontFamily: fonts.sans, fontSize: 14, lineHeight: 20, color: colors.graphite },
-  caption: { fontFamily: fonts.sans, fontSize: 13, lineHeight: 18, color: colors.graphite },
-  label: {
-    fontFamily: fonts.sansSemiBold,
-    fontSize: 12,
-    lineHeight: 16,
-    letterSpacing: 1.44,
-    textTransform: 'uppercase',
-    color: colors.graphite,
-  },
-  button: { fontFamily: fonts.sansSemiBold, fontSize: 15, lineHeight: 20, color: colors.ink },
-} as const satisfies Record<string, TextStyle>;
+/** Type scale taken from the mockups in docs/design, in the colours of a palette. */
+export const typeScale = (colors: Palette) =>
+  ({
+    display: { fontFamily: fonts.serifSemiBold, fontSize: 40, lineHeight: 44, color: colors.ink },
+    title: { fontFamily: fonts.serifSemiBold, fontSize: 28, lineHeight: 34, color: colors.ink },
+    heading: { fontFamily: fonts.serifSemiBold, fontSize: 20, lineHeight: 26, color: colors.ink },
+    item: { fontFamily: fonts.serifSemiBold, fontSize: 19, lineHeight: 24, color: colors.ink },
+    body: { fontFamily: fonts.sans, fontSize: 14, lineHeight: 20, color: colors.graphite },
+    caption: { fontFamily: fonts.sans, fontSize: 13, lineHeight: 18, color: colors.graphite },
+    label: {
+      fontFamily: fonts.sansSemiBold,
+      fontSize: 12,
+      lineHeight: 16,
+      letterSpacing: 1.44,
+      textTransform: 'uppercase',
+      color: colors.graphite,
+    },
+    button: { fontFamily: fonts.sansSemiBold, fontSize: 15, lineHeight: 20, color: colors.ink },
+  }) as const satisfies Record<string, TextStyle>;
+
+export type TypeScale = ReturnType<typeof typeScale>;

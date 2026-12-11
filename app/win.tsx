@@ -1,5 +1,5 @@
 import { Redirect, useRouter } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { useGame, isNewBest } from '@/store/game';
 import { strings } from '@/strings';
@@ -7,9 +7,11 @@ import { Button } from '@/ui/Button';
 import { DottedLeader } from '@/ui/DottedLeader';
 import { Screen } from '@/ui/Screen';
 import { formatTime } from '@/ui/game/model';
-import { colors, fonts, type } from '@/ui/theme';
+import { fonts } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/useTheme';
 
 function Row({ label, value }: { label: string; value: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.row} accessible accessibilityLabel={`${label}: ${value}`}>
       <Text style={styles.rowLabel}>{label}</Text>
@@ -21,6 +23,7 @@ function Row({ label, value }: { label: string; value: string }) {
 
 /** "New best" in ink-blue, like a rubber stamp: a double border, slightly rotated. */
 function Stamp() {
+  const styles = useStyles();
   return (
     <View style={styles.stampOuter} accessibilityRole="text">
       <View style={styles.stampInner}>
@@ -31,6 +34,8 @@ function Stamp() {
 }
 
 export default function WinScreen() {
+  const { type } = useTheme();
+  const styles = useStyles();
   const router = useRouter();
   const session = useGame((s) => s.session);
   const newGame = useGame((s) => s.newGame);
@@ -81,7 +86,7 @@ export default function WinScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   screen: { paddingTop: 24, paddingBottom: 16 },
   title: {
     marginTop: 8,
@@ -131,4 +136,4 @@ const styles = StyleSheet.create({
   },
   spacer: { flex: 1 },
   buttons: { gap: 10 },
-});
+}));

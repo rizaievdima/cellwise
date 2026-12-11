@@ -1,12 +1,15 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { strings } from '@/strings';
 
 import { PlayIcon } from '../icons';
-import { colors, fonts, layout } from '../theme';
+import { fonts, layout } from '../theme';
+import { makeStyles, useTheme } from '../useTheme';
 
 /** Shown in place of the grid while paused. */
 export function PausedCover({ detail, onResume }: { detail: string; onResume: () => void }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   return (
     <View style={styles.cover} accessibilityRole="summary">
       <Text style={styles.title}>{strings.game.paused}</Text>
@@ -26,7 +29,7 @@ export function PausedCover({ detail, onResume }: { detail: string; onResume: ()
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   cover: { alignItems: 'center', paddingHorizontal: 24 },
   title: { fontFamily: fonts.serifSemiBold, fontSize: 28, lineHeight: 34, color: colors.ink },
   detail: {
@@ -59,4 +62,4 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.85 },
   buttonText: { fontFamily: fonts.sansSemiBold, fontSize: 16, lineHeight: 20, color: colors.sheet },
-});
+}));

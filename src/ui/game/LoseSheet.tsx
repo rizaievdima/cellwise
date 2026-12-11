@@ -6,7 +6,8 @@ import { strings } from '@/strings';
 
 import { Button } from '../Button';
 import { MistakeMark, PlayCircleIcon } from '../icons';
-import { colors, fonts, layout } from '../theme';
+import { fonts, layout } from '../theme';
+import { makeStyles } from '../useTheme';
 
 const SLIDE_MS = 260;
 
@@ -22,6 +23,7 @@ export function LoseSheet({
   onRestart: () => void;
   onNewGame: () => void;
 }) {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const [shown] = useState(() => new Animated.Value(0));
   useEffect(() => {
@@ -85,8 +87,8 @@ export function LoseSheet({
   );
 }
 
-const styles = StyleSheet.create({
-  scrim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(31, 29, 26, 0.45)' },
+const useStyles = makeStyles((colors) => ({
+  scrim: { ...StyleSheet.absoluteFill, backgroundColor: colors.scrim },
   sheet: {
     position: 'absolute',
     left: 0,
@@ -130,4 +132,4 @@ const styles = StyleSheet.create({
     color: colors.inkSoft,
   },
   buttons: { marginTop: 24, gap: 10 },
-});
+}));

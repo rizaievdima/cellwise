@@ -94,7 +94,7 @@ Mockups in `docs/design/*.dc.html` (they need the design-canvas runtime to rende
 - Fonts: Literata for headings and digits (givens 600, user entries 400 in accent), Inter for UI.
 - Grid: 2px ink outer and box lines, 1px rule lines. Keypad is **3×3** (mirrors a box), each key shows the digit and how many are left.
 - Radius 4px, borders 1.5px ink, no shadows. Touch targets ≥ 44px. No fake status bars.
-- Dark theme: derived later from the same token names.
+- Dark theme: `darkColors` in `src/ui/theme.ts` has the same token names (no mockup; text keeps 4.5:1, big digits 3:1, checked in `src/ui/__tests__/theme.test.ts`). Components never import colours directly: styles come from `makeStyles((colors, type) => ({…}))` and inline colours from `useTheme()` (`src/ui/useTheme.ts`), so Settings → Theme (Light / Dark / System) applies live.
 
 ## Commands
 

@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Paper } from './Paper';
-import { colors, layout } from './theme';
+import { layout } from './theme';
+import { makeStyles } from './useTheme';
 
 /**
  * A full screen on paper, inside the safe area. `style` replaces the default padding.
@@ -18,6 +19,7 @@ export function Screen({
   style?: StyleProp<ViewStyle>;
   overlay?: ReactNode;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.root}>
       <Paper />
@@ -33,11 +35,11 @@ export function Screen({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.paper },
   content: {
     flex: 1,
     paddingHorizontal: layout.screenPadding,
     paddingTop: 40,
   },
-});
+}));

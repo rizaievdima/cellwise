@@ -1,7 +1,7 @@
 /** Stroke icons from docs/design, drawn on a 22×22 grid unless noted. */
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
-import { colors } from './theme';
+import { useTheme } from './useTheme';
 
 interface IconProps {
   color?: string;
@@ -9,18 +9,20 @@ interface IconProps {
 }
 
 function StrokeIcon({
-  color = colors.ink,
+  color,
   size = 22,
   width = 1.6,
   paths,
 }: IconProps & { width?: number; paths: string[] }) {
+  const { colors } = useTheme();
+  const stroke = color ?? colors.ink;
   return (
     <Svg width={size} height={size} viewBox="0 0 22 22" fill="none" aria-hidden>
       {paths.map((d) => (
         <Path
           key={d}
           d={d}
-          stroke={color}
+          stroke={stroke}
           strokeWidth={width}
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -65,35 +67,46 @@ export const HintIcon = (props: IconProps) => (
 );
 
 /** Small filled triangle: "watch an ad" badge. 8×8. */
-export const PlayGlyph = ({ color = colors.sheet, size = 8 }: IconProps) => (
-  <Svg width={size} height={size} viewBox="0 0 8 8" aria-hidden>
-    <Path d="M2 1l5 3-5 3z" fill={color} />
-  </Svg>
-);
+export function PlayGlyph({ color, size = 8 }: IconProps) {
+  const { colors } = useTheme();
+  return (
+    <Svg width={size} height={size} viewBox="0 0 8 8" aria-hidden>
+      <Path d="M2 1l5 3-5 3z" fill={color ?? colors.sheet} />
+    </Svg>
+  );
+}
 
 /** Play button in a circle, for rewarded-ad buttons. 18×18. */
-export const PlayCircleIcon = ({ color = colors.sheet, size = 18 }: IconProps) => (
-  <Svg width={size} height={size} viewBox="0 0 18 18" fill="none" aria-hidden>
-    <Circle cx={9} cy={9} r={7.5} stroke={color} strokeWidth={1.5} />
-    <Path d="M7.5 6l4.5 3-4.5 3z" fill={color} />
-  </Svg>
-);
+export function PlayCircleIcon({ color, size = 18 }: IconProps) {
+  const { colors } = useTheme();
+  const c = color ?? colors.sheet;
+  return (
+    <Svg width={size} height={size} viewBox="0 0 18 18" fill="none" aria-hidden>
+      <Circle cx={9} cy={9} r={7.5} stroke={c} strokeWidth={1.5} />
+      <Path d="M7.5 6l4.5 3-4.5 3z" fill={c} />
+    </Svg>
+  );
+}
 
 /** A struck-out box: one used-up mistake. 40×40 grid. */
-export const MistakeMark = ({ size = 26 }: { size?: number }) => (
-  <Svg width={size} height={size} viewBox="0 0 40 40" fill="none" aria-hidden>
-    <Rect x={1.5} y={1.5} width={37} height={37} stroke={colors.ink} strokeWidth={2} />
-    <Path
-      d="M11 11l18 18M29 11L11 29"
-      stroke={colors.error}
-      strokeWidth={3}
-      strokeLinecap="round"
-    />
-  </Svg>
-);
+export function MistakeMark({ size = 26 }: { size?: number }) {
+  const { colors } = useTheme();
+  return (
+    <Svg width={size} height={size} viewBox="0 0 40 40" fill="none" aria-hidden>
+      <Rect x={1.5} y={1.5} width={37} height={37} stroke={colors.ink} strokeWidth={2} />
+      <Path
+        d="M11 11l18 18M29 11L11 29"
+        stroke={colors.error}
+        strokeWidth={3}
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
 
 /** Red-pencil wavy underline for a wrong digit. */
-export function WavyLine({ width, color = colors.error }: { width: number; color?: string }) {
+export function WavyLine({ width, color }: { width: number; color?: string }) {
+  const { colors } = useTheme();
   const wave = 4;
   const n = Math.max(2, Math.round(width / wave));
   const step = width / n;
@@ -101,7 +114,13 @@ export function WavyLine({ width, color = colors.error }: { width: number; color
   for (let k = 0; k < n; k++) d += ` q${step / 2} ${k % 2 ? 3 : -3} ${step} 0`;
   return (
     <Svg width={width} height={5} viewBox={`0 -0.5 ${width} 5`} aria-hidden>
-      <Path d={d} stroke={color} strokeWidth={1.4} fill="none" strokeLinecap="round" />
+      <Path
+        d={d}
+        stroke={color ?? colors.error}
+        strokeWidth={1.4}
+        fill="none"
+        strokeLinecap="round"
+      />
     </Svg>
   );
 }
@@ -111,7 +130,9 @@ export const StatsIcon = (props: IconProps) => (
 );
 
 /** Three sliders; the knobs are filled with paper so the lines stop at them. */
-export function SettingsIcon({ color = colors.ink, size = 22 }: IconProps) {
+export function SettingsIcon({ color: colorProp, size = 22 }: IconProps) {
+  const { colors } = useTheme();
+  const color = colorProp ?? colors.ink;
   return (
     <Svg width={size} height={size} viewBox="0 0 22 22" fill="none" aria-hidden>
       <Path d="M3 6h16M3 11h16M3 16h16" stroke={color} strokeWidth={1.6} strokeLinecap="round" />
@@ -134,7 +155,9 @@ export function SettingsIcon({ color = colors.ink, size = 22 }: IconProps) {
   );
 }
 
-export function NoAdsIcon({ color = colors.accent, size = 22 }: IconProps) {
+export function NoAdsIcon({ color: colorProp, size = 22 }: IconProps) {
+  const { colors } = useTheme();
+  const color = colorProp ?? colors.accent;
   return (
     <Svg width={size} height={size} viewBox="0 0 22 22" fill="none" aria-hidden>
       <Circle cx={11} cy={11} r={8} stroke={color} strokeWidth={1.6} />
@@ -144,7 +167,9 @@ export function NoAdsIcon({ color = colors.accent, size = 22 }: IconProps) {
 }
 
 /** Right arrow on a 20×20 grid. */
-export function ArrowIcon({ color = colors.ink, size = 20 }: IconProps) {
+export function ArrowIcon({ color: colorProp, size = 20 }: IconProps) {
+  const { colors } = useTheme();
+  const color = colorProp ?? colors.ink;
   return (
     <Svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden>
       <Path
@@ -160,6 +185,7 @@ export function ArrowIcon({ color = colors.ink, size = 20 }: IconProps) {
 
 /** A tiny 3×3 grid with the centre cell selected: the Continue card's mark. 36×36. */
 export function MiniGridIcon({ size = 36 }: { size?: number }) {
+  const { colors } = useTheme();
   return (
     <Svg width={size} height={size} viewBox="0 0 36 36" fill="none" aria-hidden>
       <Rect x={12.3} y={12.3} width={11.4} height={11.4} fill={colors.highlightSelected} />

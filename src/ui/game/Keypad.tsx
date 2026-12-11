@@ -1,8 +1,9 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { strings } from '@/strings';
 
-import { colors, fonts, layout } from '../theme';
+import { fonts, layout } from '../theme';
+import { makeStyles } from '../useTheme';
 
 /** 3×3 digit keys, laid out like a box; each shows how many of its digit are left to place. */
 export function Keypad({
@@ -16,6 +17,7 @@ export function Keypad({
   /** All keys off (paused, game over). */
   disabled?: boolean;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.pad}>
       {[0, 1, 2].map((row) => (
@@ -53,7 +55,7 @@ export function Keypad({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   pad: { gap: 8 },
   row: { flexDirection: 'row', gap: 8 },
   key: {
@@ -73,4 +75,4 @@ const styles = StyleSheet.create({
   digit: { fontFamily: fonts.serifMedium, fontSize: 26, lineHeight: 30, color: colors.ink },
   textDone: { color: colors.inkMuted },
   sub: { fontFamily: fonts.sans, fontSize: 11, lineHeight: 14, color: colors.graphite },
-});
+}));

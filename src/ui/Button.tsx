@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
-import { colors, fonts, layout } from './theme';
+import { fonts, layout } from './theme';
+import { makeStyles } from './useTheme';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'link';
 
@@ -28,6 +29,12 @@ export function Button({
   testID?: string;
   accessibilityLabel?: string;
 }) {
+  const styles = useStyles();
+  const labelStyle = {
+    primary: styles.labelPrimary,
+    secondary: styles.labelSecondary,
+    link: styles.labelLink,
+  }[variant];
   const height = variant === 'link' ? layout.touchTarget : detail ? 64 : 54;
   return (
     <Pressable
@@ -47,14 +54,14 @@ export function Button({
     >
       <View style={styles.line}>
         {icon}
-        <Text style={[styles.label, labelStyles[variant]]}>{label}</Text>
+        <Text style={[styles.label, labelStyle]}>{label}</Text>
       </View>
       {detail ? <Text style={styles.detail}>{detail}</Text> : null}
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   base: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -74,10 +81,7 @@ const styles = StyleSheet.create({
     lineHeight: 16,
     color: colors.highlightSameDigit,
   },
-});
-
-const labelStyles = StyleSheet.create({
-  primary: { fontFamily: fonts.sansSemiBold, color: colors.sheet },
-  secondary: { fontFamily: fonts.sansMedium, color: colors.ink },
-  link: { fontFamily: fonts.sansMedium, fontSize: 15, color: colors.accent },
-});
+  labelPrimary: { fontFamily: fonts.sansSemiBold, color: colors.sheet },
+  labelSecondary: { fontFamily: fonts.sansMedium, color: colors.ink },
+  labelLink: { fontFamily: fonts.sansMedium, fontSize: 15, color: colors.accent },
+}));

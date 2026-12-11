@@ -11,7 +11,8 @@ import {
 } from 'react-native';
 
 import { WavyLine } from '../icons';
-import { colors, fonts, layout } from '../theme';
+import { fonts, layout } from '../theme';
+import { makeStyles } from '../useTheme';
 import { cellLabel, type CellKind, type CellView, type Highlight } from './model';
 import type { Pulse } from './useMoveFeedback';
 
@@ -25,13 +26,15 @@ export function gridSize(available: number): { cell: number; size: number } {
   return { cell, size: cell * 9 + LINES };
 }
 
-const BACKGROUND: Record<Highlight, string> = {
-  none: colors.sheet,
-  peer: colors.highlightPeers,
-  sameDigit: colors.highlightSameDigit,
-  error: colors.highlightError,
-  selected: colors.highlightSelected,
-};
+const BACKGROUND = {
+  none: 'bgNone',
+  peer: 'bgPeer',
+  sameDigit: 'bgSameDigit',
+  error: 'bgError',
+  selected: 'bgSelected',
+} as const satisfies Record<Highlight, keyof GridStyles>;
+
+type GridStyles = ReturnType<typeof useStyles>;
 
 interface CellProps {
   i: number;
@@ -46,6 +49,8 @@ interface CellProps {
   /** Changes when this cell should flash; 0 = not in the latest flash. */
   flashKey: number;
   flashDelay: number;
+  /** The grid's themed styles, passed down so 81 cells don't each subscribe to the theme. */
+  styles: GridStyles;
 }
 
 /** A placed digit springs in from this scale. */
@@ -96,6 +101,7 @@ const Cell = memo(function Cell({
   popKey,
   flashKey,
   flashDelay,
+  styles,
 }: CellProps) {
   const view: CellView = { value, kind, notes, highlight };
   const digitSize = Math.round(size * 0.59);
@@ -108,7 +114,7 @@ const Cell = memo(function Cell({
       accessibilityRole="button"
       accessibilityLabel={cellLabel(i, view)}
       accessibilityState={{ selected: highlight === 'selected' }}
-      style={[styles.cell, { width: size, height: size, backgroundColor: BACKGROUND[highlight] }]}
+      style={[styles.cell, styles[BACKGROUND[highlight]], { width: size, height: size }]}
     >
       {flashKey ? (
         <Animated.View
@@ -136,12 +142,12 @@ const Cell = memo(function Cell({
           <WavyLine width={Math.round(size * 0.42)} />
         </View>
       ) : null}
-      {kind === 'notes' ? <Notes mask={notes} size={size} /> : null}
+      {kind === 'notes' ? <Notes mask={notes} size={size} styles={styles} /> : null}
     </Pressable>
   );
 });
 
-function Notes({ mask, size }: { mask: number; size: number }) {
+function Notes({ mask, size, styles }: { mask: number; size: number; styles: GridStyles }) {
   const slot = (size - 4) / 3;
   const fontSize = Math.max(8, Math.round(size * 0.27));
   return (
@@ -178,6 +184,7 @@ export function Grid({
   pulse?: Pulse | null;
 }) {
   const { width } = useWindowDimensions();
+  const styles = useStyles();
   const [space, setSpace] = useState(() => width - 2 * 19);
   const onLayout = useCallback((e: LayoutChangeEvent) => {
     const { width: w, height: h } = e.nativeEvent.layout;
@@ -219,6 +226,7 @@ export function Grid({
                           popKey={pulse?.placed === i ? pulse.key : 0}
                           flashKey={delay === undefined ? 0 : pulse!.key}
                           flashDelay={delay ?? 0}
+                          styles={styles}
                         />
                       );
                     })}
@@ -233,7 +241,7 @@ export function Grid({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   area: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   frame: {
     backgroundColor: colors.ink,
@@ -251,6 +259,11 @@ const styles = StyleSheet.create({
   box: { backgroundColor: colors.rule, gap: layout.gridThin },
   boxRow: { flexDirection: 'row', gap: layout.gridThin },
   cell: { alignItems: 'center', justifyContent: 'center' },
+  bgNone: { backgroundColor: colors.sheet },
+  bgPeer: { backgroundColor: colors.highlightPeers },
+  bgSameDigit: { backgroundColor: colors.highlightSameDigit },
+  bgError: { backgroundColor: colors.highlightError },
+  bgSelected: { backgroundColor: colors.highlightSelected },
   flash: { ...StyleSheet.absoluteFill, backgroundColor: colors.highlightSelected },
   digit: { textAlign: 'center', includeFontPadding: false },
   given: { fontFamily: fonts.serifSemiBold, color: colors.ink },
@@ -264,4 +277,4 @@ const styles = StyleSheet.create({
     color: colors.graphite,
     includeFontPadding: false,
   },
-});
+}));

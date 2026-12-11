@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { BannerSlot } from '@/ads/BannerSlot';
 import { DIFFICULTIES, type Difficulty } from '@/engine';
@@ -9,7 +9,8 @@ import { strings } from '@/strings';
 import { PageHeader } from '@/ui/PageHeader';
 import { Screen } from '@/ui/Screen';
 import { formatTime } from '@/ui/game/model';
-import { colors, fonts, type } from '@/ui/theme';
+import { fonts } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/useTheme';
 
 function LevelTabs({
   value,
@@ -18,6 +19,7 @@ function LevelTabs({
   value: Difficulty;
   onChange: (level: Difficulty) => void;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.tabs} accessibilityRole="tablist" accessibilityLabel={strings.stats.levels}>
       {DIFFICULTIES.map((level) => {
@@ -42,6 +44,8 @@ function LevelTabs({
 }
 
 function Stat({ label, value, extra }: { label: string; value: string; extra?: string }) {
+  const { type } = useTheme();
+  const styles = useStyles();
   return (
     <View
       style={styles.stat}
@@ -60,6 +64,7 @@ function Stat({ label, value, extra }: { label: string; value: string; extra?: s
 const time = (ms: number | null) => (ms === null ? strings.stats.noValue : formatTime(ms));
 
 export default function StatsScreen() {
+  const styles = useStyles();
   // Open on the level of the current (or last) game.
   const [level, setLevel] = useState<Difficulty>(() => useGame.getState().session?.level ?? 'easy');
   const stats = useStats((s) => s.levels[level]);
@@ -93,7 +98,7 @@ export default function StatsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   screen: { paddingTop: 6, paddingBottom: 16 },
   tabs: {
     marginTop: 16,
@@ -132,4 +137,4 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   spacer: { flex: 1 },
-});
+}));

@@ -1,10 +1,11 @@
 import { StyleSheet, View } from 'react-native';
 import Svg, { Line } from 'react-native-svg';
 
-import { colors } from './theme';
+import { useTheme } from './useTheme';
 
 /** A dotted rule that fills the space between a label and its value. */
 export function DottedLeader() {
+  const { colors } = useTheme();
   return (
     <View style={styles.leader} aria-hidden>
       <Svg width="100%" height={2}>

@@ -4,6 +4,7 @@ import { AppState, type AppStateStatus } from 'react-native';
 import { EASY } from '@/engine/__tests__/fixtures';
 import { initialGameState, useGame } from '@/store/game';
 import { defaultSettings, useSettings } from '@/store/settings';
+import { darkColors } from '@/ui/theme';
 
 import GameScreen, { WIN_DELAY_MS } from '../../../app/game';
 
@@ -46,6 +47,16 @@ describe('game screen', () => {
     await render(<GameScreen />);
     expect(screen.getByText('Easy')).toBeTruthy();
     expect(screen.getByTestId('header-subtitle')).toHaveTextContent('00:00 · 0 of 3 mistakes');
+  });
+
+  it('draws the board in the dark palette', async () => {
+    useSettings.setState({ theme: 'dark' });
+    await render(<GameScreen />);
+    await fireEvent.press(cell(0));
+    expect(cell(0)).toHaveStyle({ backgroundColor: darkColors.highlightSelected });
+    expect(cell(1)).toHaveStyle({ backgroundColor: darkColors.highlightPeers });
+    expect(cell(40)).toHaveStyle({ backgroundColor: darkColors.sheet });
+    expect(screen.getAllByText('3')[0]).toHaveStyle({ color: darkColors.ink });
   });
 
   it('shows givens and empty cells', async () => {
