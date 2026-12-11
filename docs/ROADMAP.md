@@ -3,7 +3,7 @@
 `[ ]` todo · `[x]` done. **(manual)** = Dmytro does it (accounts, payments, consoles).
 Claude Code ticks coding items after their "Done when" is met and adds a one-line note if anything changed.
 
-Progress: stage 0 — 0/8 · 1 — 6/6 · 2 — 9/9 · 3 — 4/4 · 4 — 7/11 · 5 — 0/7 · 6 — 0/4 · 7 — 0/4
+Progress: stage 0 — 0/8 · 1 — 6/6 · 2 — 9/9 · 3 — 4/4 · 4 — 8/11 · 5 — 0/7 · 6 — 0/4 · 7 — 0/4
 
 ## 0. Accounts and admin (manual, in parallel with code)
 
@@ -84,10 +84,11 @@ Done when (each item): unit tests pass, including at least one known grid per te
 - [x] 4.5 Three-mistakes bottom sheet: Second chance / Restart this puzzle / New game (rewarded stubbed for now).
   Note: the sheet slides up (RN `Animated`) over a dim scrim and hides the board from screen readers; the clock stops. Second chance adds an extra life per use (`extraLives`, so the header reads "3 of 4 mistakes" and the next sheet "Four mistakes."); it is not limited and calls the store directly until 4.9 / 5.3. New game deals another puzzle of the same level right away instead of going Home. With the limit off the sheet never shows.
 - [x] 4.6 Home: Continue card, difficulty list, Stats / Settings / Remove ads, banner slot.
-  Note: Continue shows only for an unfinished game (level · time · mistakes, counting second chances). Picking a level while a game is in progress asks first (system alert: Cancel / New game), since the old game then counts as a loss for the streak. Remove ads shows "Coming soon" until 5.5. `src/ads/BannerSlot.tsx` renders nothing until 5.2.
+  Note: Continue shows only for an unfinished game (level · time · mistakes, counting second chances). Picking a level while a game is in progress asks first (system alert: Cancel / New game), since the old game then counts as a loss for the streak. Remove ads shows "Coming soon" until 5.6. `src/ads/BannerSlot.tsx` renders nothing until 5.2.
 - [x] 4.7 Stats per difficulty: played, won %, best and average time, current and best streak.
   Note: opens on the tab of the current (or last) game's level, Easy otherwise. "Played" counts every dealt game, so a game in progress lowers the win %; times show "—" until the first win. Shared `PageHeader` (back + title) for Stats and Settings; back falls back to Home.
-- [ ] 4.8 Settings: mistake limit, highlights, sounds, haptics, theme, purchases, privacy rows.
+- [x] 4.8 Settings: mistake limit, highlights, sounds, haptics, theme, purchases, privacy rows.
+  Note: paper switches drawn to the mockup instead of the platform `Switch` (role switch for screen readers). Remove ads, Restore purchases and Ad privacy choices show "Coming soon" until 5.6 / 5.1; Privacy policy waits on its URL (0.5, manual). The Remove ads price pill appears with RevenueCat in 5.6. Dark and System are saved but look like Light until 4.11; Sounds has no sounds yet.
 - [ ] 4.9 Wallet store (`balance`, `earn`, `spend`) used by Hint and Second chance.
 - [ ] 4.10 Haptics and small animations (digit placed, row / column / box completed).
 - [ ] 4.11 Dark theme.

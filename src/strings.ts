@@ -59,6 +59,12 @@ export const strings = {
     themeLight: 'Light',
     themeDark: 'Dark',
     themeSystem: 'System',
+    sectionPurchases: 'Purchases',
+    removeAds: 'Remove ads',
+    restorePurchases: 'Restore purchases',
+    sectionPrivacy: 'Privacy',
+    adPrivacy: 'Ad privacy choices',
+    privacyPolicy: 'Privacy policy',
   },
   levels: {
     easy: 'Easy',
