@@ -15,6 +15,7 @@ import { Keypad } from '@/ui/game/Keypad';
 import { LoseSheet } from '@/ui/game/LoseSheet';
 import { PausedCover } from '@/ui/game/PausedCover';
 import { cellViews, formatTime, mistakesText, remainingCounts } from '@/ui/game/model';
+import { useMoveFeedback } from '@/ui/game/useMoveFeedback';
 import { useAppActive } from '@/ui/useAppActive';
 import { useNow } from '@/ui/useNow';
 
@@ -88,6 +89,7 @@ export default function GameScreen() {
   );
   const remaining = useMemo(() => (game ? remainingCounts(game) : []), [game]);
   const now = useNow(session?.runningSince != null);
+  const pulse = useMoveFeedback();
 
   if (!session || !game) return <Screen />;
 
@@ -121,6 +123,7 @@ export default function GameScreen() {
       <Grid
         views={views}
         onSelect={select}
+        pulse={pulse}
         cover={
           paused ? (
             <PausedCover detail={`${strings.levels[session.level]} · ${time}`} onResume={resume} />

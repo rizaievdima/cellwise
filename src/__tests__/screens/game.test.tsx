@@ -15,10 +15,14 @@ jest.mock('expo-router', () => ({
   useRouter: () => mockRouter,
 }));
 
+const mockHaptic = jest.fn();
+jest.mock('@/ui/haptics', () => ({ haptic: (event: string) => mockHaptic(event) }));
+
 let appStateListener: ((state: AppStateStatus) => void) | undefined;
 
 // EASY row 0: . . 3 | . 2 . | 6 . .   solution 4 8 3 9 2 1 6 5 7
 beforeEach(() => {
+  mockHaptic.mockClear();
   mockFocused = true;
   Object.defineProperty(AppState, 'currentState', { value: 'active', configurable: true });
   jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
@@ -299,5 +303,42 @@ describe('three mistakes', () => {
     await makeThreeMistakes();
     expect(screen.queryByTestId('lose-sheet')).toBeNull();
     expect(screen.getByTestId('header-subtitle')).toHaveTextContent('00:00 · 3 mistakes');
+  });
+});
+
+describe('feedback', () => {
+  it('plays a haptic for a placed digit and for a mistake', async () => {
+    await render(<GameScreen />);
+    await fireEvent.press(cell(0));
+    await fireEvent.press(screen.getByTestId('key-5'));
+    expect(mockHaptic).toHaveBeenLastCalledWith('mistake');
+    await fireEvent.press(screen.getByTestId('key-4'));
+    expect(mockHaptic).toHaveBeenLastCalledWith('place');
+    expect(mockHaptic).toHaveBeenCalledTimes(2);
+  });
+
+  it('plays a firmer haptic when a row is completed', async () => {
+    const { select, input } = useGame.getState();
+    for (const i of [1, 3, 5, 7, 8]) {
+      select(i);
+      input(Number(EASY.solution[i]));
+    }
+    await render(<GameScreen />);
+    await fireEvent.press(cell(0));
+    await fireEvent.press(screen.getByTestId('key-4'));
+    expect(mockHaptic).toHaveBeenCalledWith('unit');
+    // Row 0 flashes; the rest of the board does not.
+    for (let i = 0; i < 9; i++) expect(screen.getByTestId(`flash-${i}`)).toBeTruthy();
+    expect(screen.queryByTestId('flash-9')).toBeNull();
+  });
+
+  it('plays nothing for selection, notes, erase or undo', async () => {
+    await render(<GameScreen />);
+    await fireEvent.press(cell(0));
+    await fireEvent.press(screen.getByTestId('action-notes'));
+    await fireEvent.press(screen.getByTestId('key-1'));
+    await fireEvent.press(screen.getByTestId('action-erase'));
+    await fireEvent.press(screen.getByTestId('action-undo'));
+    expect(mockHaptic).not.toHaveBeenCalled();
   });
 });

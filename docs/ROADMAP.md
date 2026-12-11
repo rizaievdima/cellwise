@@ -3,7 +3,7 @@
 `[ ]` todo · `[x]` done. **(manual)** = Dmytro does it (accounts, payments, consoles).
 Claude Code ticks coding items after their "Done when" is met and adds a one-line note if anything changed.
 
-Progress: stage 0 — 0/8 · 1 — 6/6 · 2 — 9/9 · 3 — 4/4 · 4 — 9/11 · 5 — 0/7 · 6 — 0/4 · 7 — 0/4
+Progress: stage 0 — 0/8 · 1 — 6/6 · 2 — 9/9 · 3 — 4/4 · 4 — 10/11 · 5 — 0/7 · 6 — 0/4 · 7 — 0/4
 
 ## 0. Accounts and admin (manual, in parallel with code)
 
@@ -91,7 +91,8 @@ Done when (each item): unit tests pass, including at least one known grid per te
   Note: paper switches drawn to the mockup instead of the platform `Switch` (role switch for screen readers). Remove ads, Restore purchases and Ad privacy choices show "Coming soon" until 5.6 / 5.1; Privacy policy waits on its URL (0.5, manual). The Remove ads price pill appears with RevenueCat in 5.6. Dark and System are saved but look like Light until 4.11; Sounds has no sounds yet.
 - [x] 4.9 Wallet store (`balance`, `earn`, `spend`) used by Hint and Second chance.
   Note: one numeric balance (persisted, key `wallet`) and `PRICES` (hint 1, second chance 1). The game store's `hint()` and `secondChance()` spend from it and do nothing when it is short; `payFor(item, apply)` in `src/ads/rewarded.ts` shows a rewarded ad only when the balance is short and earns the price first. `showRewarded()` gives the reward at once until 5.3.
-- [ ] 4.10 Haptics and small animations (digit placed, row / column / box completed).
+- [x] 4.10 Haptics and small animations (digit placed, row / column / box completed).
+  Note: `expo-haptics` added (native: needs a new dev build). Light tap for a right digit, firmer one when it completes a row / column / box, error and success notifications for a mistake and the solving move; off with the Haptics setting. Feedback comes from a store subscription (`useMoveFeedback`), so hints count and undo / restart do not. The placed digit springs in and completed units flash in a wave from it. Animations use React Native's `Animated` with the native driver, like the 4.5 sheet, so `react-native-reanimated` is not added yet. Not yet felt on a device.
 - [ ] 4.11 Dark theme.
 
 Done when (stage): a full game can be played from Home to Win screen offline on a device.
