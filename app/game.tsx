@@ -1,9 +1,8 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { DIFFICULTIES, canUndo, isLocked, isSolved, type Difficulty } from '@/engine';
-import { pickPuzzle } from '@/puzzles';
 import { MISTAKE_LIMIT, elapsedOf, useGame } from '@/store/game';
 import { useSettings } from '@/store/settings';
 import { strings } from '@/strings';
@@ -13,6 +12,7 @@ import { GameHeader } from '@/ui/game/GameHeader';
 import { Grid } from '@/ui/game/Grid';
 import { Keypad } from '@/ui/game/Keypad';
 import { cellViews, formatTime, mistakesText, remainingCounts } from '@/ui/game/model';
+import { useAppActive } from '@/ui/useAppActive';
 import { useNow } from '@/ui/useNow';
 
 function parseLevel(value: unknown): Difficulty {
@@ -26,13 +26,16 @@ export default function GameScreen() {
   const session = useGame((s) => s.session);
   const selected = useGame((s) => s.selected);
   const notesMode = useGame((s) => s.notesMode);
-  const start = useGame((s) => s.start);
+  const paused = useGame((s) => s.paused);
+  const newGame = useGame((s) => s.newGame);
   const select = useGame((s) => s.select);
   const input = useGame((s) => s.input);
   const eraseSelected = useGame((s) => s.eraseSelected);
   const undoMove = useGame((s) => s.undoMove);
   const toggleNotesMode = useGame((s) => s.toggleNotesMode);
   const hint = useGame((s) => s.hint);
+  const pause = useGame((s) => s.pause);
+  const resume = useGame((s) => s.resume);
   const startClock = useGame((s) => s.startClock);
   const stopClock = useGame((s) => s.stopClock);
 
@@ -40,17 +43,25 @@ export default function GameScreen() {
   const highlightSameDigit = useSettings((s) => s.highlightSameDigit);
   const mistakeLimit = useSettings((s) => s.mistakeLimit);
 
+  // Opened with no game (first launch, deep link): deal one.
   const level = parseLevel(params.level);
   useEffect(() => {
-    if (!session) start(level, pickPuzzle(level, new Set()));
-  }, [session, level, start]);
+    if (!session) newGame(level);
+  }, [session, level, newGame]);
 
-  useEffect(() => {
-    startClock();
-    return () => stopClock();
-  }, [startClock, stopClock]);
-
+  // The clock runs only while this screen is in front, the app is in the foreground, the
+  // player has not paused and the board is unsolved.
   const game = session?.game;
+  const focused = useIsFocused();
+  const appActive = useAppActive();
+  const shouldRun = !!game && focused && appActive && !paused && !isSolved(game);
+  const running = session?.runningSince != null;
+  useEffect(() => {
+    if (shouldRun && !running) startClock();
+    if (!shouldRun && running) stopClock();
+  }, [shouldRun, running, startClock, stopClock]);
+  useEffect(() => () => useGame.getState().stopClock(), []);
+
   const views = useMemo(
     () =>
       game
@@ -76,7 +87,7 @@ export default function GameScreen() {
         title={strings.levels[session.level]}
         subtitle={subtitle}
         onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-        onPause={() => (session.runningSince === null ? startClock() : stopClock())}
+        onPause={paused ? resume : pause}
       />
       <Grid views={views} onSelect={select} />
       <ActionsRow

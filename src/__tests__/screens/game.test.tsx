@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { AppState, type AppStateStatus } from 'react-native';
 
 import { EASY } from '@/engine/__tests__/fixtures';
 import { initialGameState, useGame } from '@/store/game';
@@ -7,17 +8,31 @@ import { defaultSettings, useSettings } from '@/store/settings';
 import GameScreen from '../../../app/game';
 
 const mockRouter = { back: jest.fn(), replace: jest.fn(), canGoBack: () => true };
+let mockFocused = true;
 jest.mock('expo-router', () => ({
+  useIsFocused: () => mockFocused,
   useLocalSearchParams: () => ({}),
   useRouter: () => mockRouter,
 }));
 
+let appStateListener: ((state: AppStateStatus) => void) | undefined;
+
 // EASY row 0: . . 3 | . 2 . | 6 . .   solution 4 8 3 9 2 1 6 5 7
 beforeEach(() => {
+  mockFocused = true;
+  Object.defineProperty(AppState, 'currentState', { value: 'active', configurable: true });
+  jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
+    appStateListener = listener as (state: AppStateStatus) => void;
+    return { remove: jest.fn() } as never;
+  });
   useSettings.setState(defaultSettings);
   useGame.setState(initialGameState);
   useGame.getState().start('easy', { id: 'easy-0001', p: EASY.puzzle, s: EASY.solution });
 });
+
+afterEach(() => jest.restoreAllMocks());
+
+const running = () => useGame.getState().session!.runningSince !== null;
 
 const cell = (i: number) => screen.getByTestId(`cell-${i}`);
 const label = (i: number) => cell(i).props.accessibilityLabel as string;
@@ -116,5 +131,57 @@ describe('game screen', () => {
     await render(<GameScreen />);
     await fireEvent.press(screen.getByTestId('header-back'));
     expect(mockRouter.back).toHaveBeenCalled();
+  });
+
+  it('deals a game when opened with none', async () => {
+    useGame.setState(initialGameState);
+    await render(<GameScreen />);
+    expect(useGame.getState().session!.level).toBe('easy');
+    expect(screen.getByText('Easy')).toBeTruthy();
+  });
+});
+
+describe('game clock', () => {
+  it('runs while the screen is in front and the app is active', async () => {
+    await render(<GameScreen />);
+    expect(running()).toBe(true);
+  });
+
+  it('stops in the background and starts again on return', async () => {
+    await render(<GameScreen />);
+    await act(() => appStateListener!('background'));
+    expect(running()).toBe(false);
+    await act(() => appStateListener!('active'));
+    expect(running()).toBe(true);
+    await act(() => appStateListener!('inactive'));
+    expect(running()).toBe(false);
+  });
+
+  it('stops while another screen is in front', async () => {
+    mockFocused = false;
+    await render(<GameScreen />);
+    expect(running()).toBe(false);
+  });
+
+  it('stops when the player pauses and runs again on resume', async () => {
+    await render(<GameScreen />);
+    await fireEvent.press(screen.getByTestId('header-pause'));
+    expect(useGame.getState().paused).toBe(true);
+    expect(running()).toBe(false);
+    await fireEvent.press(screen.getByTestId('header-pause'));
+    expect(running()).toBe(true);
+  });
+
+  it('starts again after a restart', async () => {
+    await render(<GameScreen />);
+    await act(() => useGame.getState().restart());
+    expect(running()).toBe(true);
+  });
+
+  it('stops when the screen closes', async () => {
+    const { unmount } = await render(<GameScreen />);
+    expect(running()).toBe(true);
+    await act(() => unmount());
+    expect(running()).toBe(false);
   });
 });
