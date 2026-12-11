@@ -4,10 +4,11 @@
  */
 import type { Grid } from '../board';
 import { isFilled } from '../validate';
-import { findPointingPair } from './intersections';
+import { findXWing } from './fish';
+import { findBoxLineReduction, findPointingPair } from './intersections';
 import { findHiddenSingle, findNakedSingle } from './singles';
 import { applyStep, createSolverState } from './state';
-import { findHiddenPair, findNakedPair } from './subsets';
+import { findHiddenPair, findHiddenTriple, findNakedPair, findNakedTriple } from './subsets';
 import type { Difficulty, SolverState, Step, Technique } from './types';
 
 export type {
@@ -23,8 +24,16 @@ export type {
 } from './types';
 export { applyStep, createSolverState } from './state';
 export { findHiddenSingle, findNakedSingle } from './singles';
-export { findHiddenPair, findHiddenSubset, findNakedPair, findNakedSubset } from './subsets';
-export { findPointingPair } from './intersections';
+export {
+  findHiddenPair,
+  findHiddenSubset,
+  findHiddenTriple,
+  findNakedPair,
+  findNakedSubset,
+  findNakedTriple,
+} from './subsets';
+export { findBoxLineReduction, findPointingPair } from './intersections';
+export { findFish, findXWing } from './fish';
 
 export interface TechniqueInfo {
   technique: Technique;
@@ -39,6 +48,10 @@ export const TECHNIQUES: readonly TechniqueInfo[] = [
   { technique: 'pointingPair', level: 'medium', find: findPointingPair },
   { technique: 'nakedPair', level: 'medium', find: findNakedPair },
   { technique: 'hiddenPair', level: 'medium', find: findHiddenPair },
+  { technique: 'boxLineReduction', level: 'hard', find: findBoxLineReduction },
+  { technique: 'nakedTriple', level: 'hard', find: findNakedTriple },
+  { technique: 'hiddenTriple', level: 'hard', find: findHiddenTriple },
+  { technique: 'xWing', level: 'hard', find: findXWing },
 ];
 
 /** The easiest next step, or `null` when no allowed technique applies. */

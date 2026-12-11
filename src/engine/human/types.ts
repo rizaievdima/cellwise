@@ -2,7 +2,14 @@
 export type Difficulty = 'easy' | 'medium' | 'hard' | 'expert';
 
 export type PlacementTechnique = 'hiddenSingle' | 'nakedSingle';
-export type EliminationTechnique = 'pointingPair' | 'nakedPair' | 'hiddenPair';
+export type EliminationTechnique =
+  | 'pointingPair'
+  | 'nakedPair'
+  | 'hiddenPair'
+  | 'boxLineReduction'
+  | 'nakedTriple'
+  | 'hiddenTriple'
+  | 'xWing';
 
 /** Techniques the human-style solver knows. */
 export type Technique = PlacementTechnique | EliminationTechnique;

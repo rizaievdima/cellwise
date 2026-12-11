@@ -5,6 +5,7 @@ import {
   findHiddenPair,
   findNakedPair,
   findPointingPair,
+  findXWing,
   nextStep,
   solveHuman,
   type EliminationStep,
@@ -132,6 +133,101 @@ describe('hidden pair', () => {
 
   it('reports nothing on an empty grid', () => {
     expect(findHiddenPair(createSolverState('.'.repeat(81)))).toBeNull();
+  });
+});
+
+describe('box/line reduction', () => {
+  it('finds the known grid', () => {
+    expect(firstStep(TECHNIQUE_GRIDS.boxLineReduction, 'boxLineReduction')).toEqual({
+      kind: 'eliminate',
+      technique: 'boxLineReduction',
+      cells: [15, 16],
+      digits: [4],
+      units: [1, 20],
+      eliminations: elim([6, 8, 24, 25], 4),
+    });
+  });
+});
+
+describe('naked triple', () => {
+  it('finds the known grid', () => {
+    expect(firstStep(TECHNIQUE_GRIDS.nakedTriple, 'nakedTriple')).toEqual({
+      kind: 'eliminate',
+      technique: 'nakedTriple',
+      cells: [4, 13, 58],
+      digits: [1, 7, 9],
+      units: [13],
+      eliminations: [
+        { cell: 22, digit: 1 },
+        { cell: 22, digit: 7 },
+        { cell: 22, digit: 9 },
+        { cell: 31, digit: 1 },
+        { cell: 40, digit: 1 },
+        { cell: 40, digit: 7 },
+        { cell: 49, digit: 1 },
+        { cell: 49, digit: 7 },
+      ],
+    });
+  });
+});
+
+describe('hidden triple', () => {
+  it('finds the known grid', () => {
+    expect(firstStep(TECHNIQUE_GRIDS.hiddenTriple, 'hiddenTriple')).toEqual({
+      kind: 'eliminate',
+      technique: 'hiddenTriple',
+      cells: [0, 1, 18],
+      digits: [7, 8, 9],
+      units: [18],
+      eliminations: [
+        { cell: 0, digit: 1 },
+        { cell: 1, digit: 4 },
+        { cell: 18, digit: 6 },
+      ],
+    });
+  });
+});
+
+describe('X-Wing', () => {
+  it('finds the known grid', () => {
+    expect(firstStep(TECHNIQUE_GRIDS.xWing, 'xWing')).toEqual({
+      kind: 'eliminate',
+      technique: 'xWing',
+      cells: [50, 52, 77, 79],
+      digits: [4],
+      units: [14, 16, 5, 8],
+      eliminations: elim([48, 72, 75], 4),
+    });
+  });
+
+  it('clears the two columns when two rows hold 1 only there', () => {
+    // Rows 0 and 4 are full except columns 2 and 6.
+    const state = createSolverState(
+      gridWith([
+        [0, 0, 2],
+        [0, 1, 3],
+        [0, 3, 4],
+        [0, 4, 5],
+        [0, 5, 6],
+        [0, 7, 7],
+        [0, 8, 8],
+        [4, 0, 3],
+        [4, 1, 2],
+        [4, 3, 5],
+        [4, 4, 4],
+        [4, 5, 7],
+        [4, 7, 8],
+        [4, 8, 6],
+      ]),
+    );
+    expect(findXWing(state)).toEqual({
+      kind: 'eliminate',
+      technique: 'xWing',
+      cells: [2, 6, 38, 42],
+      digits: [1],
+      units: [0, 4, 11, 15],
+      eliminations: elim([11, 15, 20, 24, 29, 33, 47, 51, 56, 60, 65, 69, 74, 78], 1),
+    });
   });
 });
 

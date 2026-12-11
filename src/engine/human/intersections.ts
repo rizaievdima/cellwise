@@ -1,7 +1,7 @@
 /** Locked candidates: a digit confined to where a box and a line overlap. */
-import { BOXES, COLS, ROWS, colOf, rowOf } from '../board';
+import { BOXES, COLS, ROWS, boxOf, colOf, rowOf } from '../board';
 import type { EliminationStep, SolverState } from './types';
-import { cellsWith, colUnit, isPlaced, normalizeEliminations, rowUnit } from './units';
+import { boxUnit, cellsWith, colUnit, isPlaced, normalizeEliminations, rowUnit } from './units';
 
 /**
  * Pointing pair (or triple): inside a box, digit `d` fits only in one row or column,
@@ -33,6 +33,38 @@ export function findPointingPair(state: SolverState): EliminationStep | null {
             eliminations: normalizeEliminations(outside.map((cell) => ({ cell, digit: d }))),
           };
         }
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * Box/line reduction (claiming): inside a row or column, digit `d` fits only in one box,
+ * so `d` leaves the rest of that box.
+ */
+export function findBoxLineReduction(state: SolverState): EliminationStep | null {
+  const lines = [
+    ...ROWS.map((cells, k) => ({ unit: k, cells })),
+    ...COLS.map((cells, k) => ({ unit: 9 + k, cells })),
+  ];
+  for (const line of lines) {
+    for (let d = 1; d <= 9; d++) {
+      if (isPlaced(state, line.cells, d)) continue;
+      const where = cellsWith(state, line.cells, d);
+      if (where.length < 2 || !where.every((i) => boxOf(i) === boxOf(where[0]))) continue;
+      const inside = cellsWith(state, BOXES[boxOf(where[0])], d).filter(
+        (i) => !line.cells.includes(i),
+      );
+      if (inside.length) {
+        return {
+          kind: 'eliminate',
+          technique: 'boxLineReduction',
+          cells: where,
+          digits: [d],
+          units: [line.unit, boxUnit(where[0])],
+          eliminations: normalizeEliminations(inside.map((cell) => ({ cell, digit: d }))),
+        };
       }
     }
   }

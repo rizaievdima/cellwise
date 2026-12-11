@@ -1,4 +1,4 @@
-/** Naked and hidden subsets (pairs; triples from 2.7) inside one unit. */
+/** Naked and hidden subsets (pairs and triples) inside one unit. */
 import { bitCount, digitBit, digitsOf } from '../board';
 import type { Elimination, EliminationStep, EliminationTechnique, SolverState } from './types';
 import { SCAN_ORDER, ascending, cellsWith, combinations, normalizeEliminations } from './units';
@@ -86,3 +86,5 @@ export function findHiddenSubset(
 
 export const findNakedPair = (state: SolverState) => findNakedSubset(state, 2, 'nakedPair');
 export const findHiddenPair = (state: SolverState) => findHiddenSubset(state, 2, 'hiddenPair');
+export const findNakedTriple = (state: SolverState) => findNakedSubset(state, 3, 'nakedTriple');
+export const findHiddenTriple = (state: SolverState) => findHiddenSubset(state, 3, 'hiddenTriple');
