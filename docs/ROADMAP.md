@@ -3,7 +3,7 @@
 `[ ]` todo · `[x]` done. **(manual)** = Dmytro does it (accounts, payments, consoles).
 Claude Code ticks coding items after their "Done when" is met and adds a one-line note if anything changed.
 
-Progress: stage 0 — 0/8 · 1 — 6/6 · 2 — 9/9 · 3 — 4/4 · 4 — 2/11 · 5 — 0/7 · 6 — 0/4 · 7 — 0/4
+Progress: stage 0 — 0/8 · 1 — 6/6 · 2 — 9/9 · 3 — 4/4 · 4 — 3/11 · 5 — 0/7 · 6 — 0/4 · 7 — 0/4
 
 ## 0. Accounts and admin (manual, in parallel with code)
 
@@ -77,7 +77,8 @@ Done when (each item): unit tests pass, including at least one known grid per te
   Note: components in `src/ui/game/` with a pure view model (`model.ts`: cell kinds, highlight order peer < same digit < error < selected, remaining counts, header text); in-memory game store `src/store/game.ts` (persistence and background pause are 4.2). Until 4.3 Pause only stops the clock; until 4.9 / 5.3 Hint reveals the cell directly. Added `react-native-svg` (icons, wavy underline, paper dot grain on every screen) and `@testing-library/react-native`. The grid takes the largest square that fits, in whole-pixel cells. Needs a new dev build (react-native-svg is native); not yet seen on a device.
 - [x] 4.2 Game store: new / continue game, autosave after every move, timer pauses in background.
   Note: `useGame` persists to MMKV (key `game`) on every change, saved with the clock stopped at that moment, so time with the app closed never counts. Played puzzle ids live in the same store; `newGame(level)` deals an unplayed one, `restart()` rebuilds the puzzle from its givens. The game screen runs the clock only while it is focused, the app is `active` (`inactive` counts as away), the player has not paused and the board is unsolved. Pause already sets `paused`; the overlay is 4.3. The Continue card is 4.6.
-- [ ] 4.3 Pause overlay that hides the grid.
+- [x] 4.3 Pause overlay that hides the grid.
+  Note: no mockup, so a paper sheet the size of the grid replaces it (no cell is rendered while paused): "Paused", level and time, Resume button; the header button turns into Resume; keys and actions are off. Pause survives an app restart.
 - [ ] 4.4 Win screen: time, mistakes, hints, previous best, "New best" stamp.
 - [ ] 4.5 Three-mistakes bottom sheet: Second chance / Restart this puzzle / New game (rewarded stubbed for now).
 - [ ] 4.6 Home: Continue card, difficulty list, Stats / Settings / Remove ads, banner slot.

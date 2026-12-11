@@ -185,3 +185,34 @@ describe('game clock', () => {
     expect(running()).toBe(false);
   });
 });
+
+describe('pause', () => {
+  it('hides the grid and turns the keys and actions off', async () => {
+    await render(<GameScreen />);
+    await fireEvent.press(screen.getByTestId('header-pause'));
+    expect(screen.queryByTestId('cell-0')).toBeNull();
+    expect(screen.getByText('Paused')).toBeTruthy();
+    expect(screen.getByText('Easy · 00:00')).toBeTruthy();
+    expect(screen.getByTestId('header-pause')).toHaveAccessibleName('Resume');
+    for (let d = 1; d <= 9; d++) expect(screen.getByTestId(`key-${d}`)).toBeDisabled();
+    for (const a of ['undo', 'erase', 'notes', 'hint']) {
+      expect(screen.getByTestId(`action-${a}`)).toBeDisabled();
+    }
+  });
+
+  it('shows the grid again on Resume', async () => {
+    await render(<GameScreen />);
+    await fireEvent.press(screen.getByTestId('header-pause'));
+    await fireEvent.press(screen.getByTestId('resume'));
+    expect(useGame.getState().paused).toBe(false);
+    expect(screen.getByTestId('cell-0')).toBeTruthy();
+    expect(screen.getByTestId('key-1')).toBeEnabled();
+  });
+
+  it('stays paused after an app restart', async () => {
+    useGame.getState().pause();
+    await render(<GameScreen />);
+    expect(screen.queryByTestId('cell-0')).toBeNull();
+    expect(running()).toBe(false);
+  });
+});

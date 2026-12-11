@@ -34,6 +34,9 @@ export const strings = {
   },
   game: {
     pause: 'Pause',
+    resume: 'Resume',
+    paused: 'Paused',
+    pausedNote: 'The grid is hidden until you resume.',
     undo: 'Undo',
     erase: 'Erase',
     notes: 'Notes',

@@ -38,6 +38,10 @@ export const PauseIcon = (props: IconProps) => (
   <StrokeIcon {...props} width={2} paths={['M8 5v12M14 5v12']} />
 );
 
+export const PlayIcon = (props: IconProps) => (
+  <StrokeIcon {...props} width={1.8} paths={['M8 5l9 6-9 6z']} />
+);
+
 export const UndoIcon = (props: IconProps) => (
   <StrokeIcon {...props} paths={['M8 5L4 9l4 4', 'M4 9h9a5 5 0 0 1 0 10h-3']} />
 );

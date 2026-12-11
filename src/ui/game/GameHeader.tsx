@@ -2,18 +2,20 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { strings } from '@/strings';
 
-import { BackIcon, PauseIcon } from '../icons';
+import { BackIcon, PauseIcon, PlayIcon } from '../icons';
 import { colors, fonts } from '../theme';
 
-/** Back, level with time and mistakes, Pause. */
+/** Back, level with time and mistakes, Pause (Resume while paused). */
 export function GameHeader({
   title,
   subtitle,
+  paused,
   onBack,
   onPause,
 }: {
   title: string;
   subtitle: string;
+  paused: boolean;
   onBack: () => void;
   onPause: () => void;
 }) {
@@ -39,11 +41,11 @@ export function GameHeader({
         testID="header-pause"
         onPress={onPause}
         accessibilityRole="button"
-        accessibilityLabel={strings.game.pause}
+        accessibilityLabel={paused ? strings.game.resume : strings.game.pause}
         style={styles.button}
         hitSlop={4}
       >
-        <PauseIcon />
+        {paused ? <PlayIcon /> : <PauseIcon />}
       </Pressable>
     </View>
   );

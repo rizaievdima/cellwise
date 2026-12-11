@@ -11,6 +11,7 @@ import { ActionsRow } from '@/ui/game/ActionsRow';
 import { GameHeader } from '@/ui/game/GameHeader';
 import { Grid } from '@/ui/game/Grid';
 import { Keypad } from '@/ui/game/Keypad';
+import { PausedCover } from '@/ui/game/PausedCover';
 import { cellViews, formatTime, mistakesText, remainingCounts } from '@/ui/game/model';
 import { useAppActive } from '@/ui/useAppActive';
 import { useNow } from '@/ui/useNow';
@@ -76,21 +77,29 @@ export default function GameScreen() {
 
   const solved = isSolved(game);
   const editable = selected !== null && !solved && !isLocked(game, selected);
-  const subtitle = `${formatTime(elapsedOf(session, now))} · ${mistakesText(
-    game.mistakes,
-    mistakeLimit ? MISTAKE_LIMIT : null,
-  )}`;
+  const time = formatTime(elapsedOf(session, now));
+  const subtitle = `${time} · ${mistakesText(game.mistakes, mistakeLimit ? MISTAKE_LIMIT : null)}`;
 
   return (
     <Screen style={styles.screen}>
       <GameHeader
         title={strings.levels[session.level]}
         subtitle={subtitle}
+        paused={paused}
         onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
         onPause={paused ? resume : pause}
       />
-      <Grid views={views} onSelect={select} />
+      <Grid
+        views={views}
+        onSelect={select}
+        cover={
+          paused ? (
+            <PausedCover detail={`${strings.levels[session.level]} · ${time}`} onResume={resume} />
+          ) : undefined
+        }
+      />
       <ActionsRow
+        disabled={paused}
         canUndo={canUndo(game) && !solved}
         canErase={
           editable && (game.board.values[selected] !== 0 || game.board.notes[selected] !== 0)
@@ -102,7 +111,7 @@ export default function GameScreen() {
         onToggleNotes={toggleNotesMode}
         onHint={() => hint()}
       />
-      <Keypad remaining={remaining} onDigit={(d) => input(d)} />
+      <Keypad remaining={remaining} onDigit={(d) => input(d)} disabled={paused} />
     </Screen>
   );
 }

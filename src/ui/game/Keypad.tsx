@@ -8,10 +8,13 @@ import { colors, fonts, layout } from '../theme';
 export function Keypad({
   remaining,
   onDigit,
+  disabled = false,
 }: {
   /** Index 1–9: digits left to place. */
   remaining: readonly number[];
   onDigit: (d: number) => void;
+  /** All keys off (paused, game over). */
+  disabled?: boolean;
 }) {
   return (
     <View style={styles.pad}>
@@ -21,15 +24,16 @@ export function Keypad({
             const d = row * 3 + k;
             const left = remaining[d];
             const done = left === 0;
+            const off = done || disabled;
             return (
               <Pressable
                 key={d}
                 testID={`key-${d}`}
                 onPress={() => onDigit(d)}
-                disabled={done}
+                disabled={off}
                 accessibilityRole="button"
                 accessibilityLabel={strings.game.keyLabel(d, left)}
-                accessibilityState={{ disabled: done }}
+                accessibilityState={{ disabled: off }}
                 style={({ pressed }) => [
                   styles.key,
                   done && styles.keyDone,

@@ -54,6 +54,8 @@ function Action({
 }
 
 export interface ActionsRowProps {
+  /** All actions off (paused, game over). */
+  disabled?: boolean;
   canUndo: boolean;
   canErase: boolean;
   canHint: boolean;
@@ -65,7 +67,7 @@ export interface ActionsRowProps {
 }
 
 /** Undo, Erase, Notes (toggle), Hint (rewarded). */
-export function ActionsRow(props: ActionsRowProps) {
+export function ActionsRow({ disabled = false, ...props }: ActionsRowProps) {
   return (
     <View style={styles.row}>
       <Action
@@ -73,20 +75,21 @@ export function ActionsRow(props: ActionsRowProps) {
         label={strings.game.undo}
         Icon={UndoIcon}
         onPress={props.onUndo}
-        disabled={!props.canUndo}
+        disabled={disabled || !props.canUndo}
       />
       <Action
         testID="action-erase"
         label={strings.game.erase}
         Icon={EraseIcon}
         onPress={props.onErase}
-        disabled={!props.canErase}
+        disabled={disabled || !props.canErase}
       />
       <Action
         testID="action-notes"
         label={strings.game.notes}
         Icon={NotesIcon}
         onPress={props.onToggleNotes}
+        disabled={disabled}
         active={props.notesMode}
       />
       <Action
@@ -95,7 +98,7 @@ export function ActionsRow(props: ActionsRowProps) {
         accessibilityLabel={strings.game.hintLabel}
         Icon={HintIcon}
         onPress={props.onHint}
-        disabled={!props.canHint}
+        disabled={disabled || !props.canHint}
         rewarded
       />
     </View>

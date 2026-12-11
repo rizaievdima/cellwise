@@ -1,4 +1,4 @@
-import { memo, useCallback, useState } from 'react';
+import { memo, useCallback, useState, type ReactNode } from 'react';
 import {
   Pressable,
   StyleSheet,
@@ -96,14 +96,17 @@ const THREE = [0, 1, 2];
 
 /**
  * The 9×9 grid: boxes framed by 2 px ink lines, cells split by 1 px rule lines. It takes the
- * largest square that fits the space it is given.
+ * largest square that fits the space it is given. With `cover`, a blank sheet of the same size
+ * shows the cover instead, and no cell is rendered (pause hides the board).
  */
 export function Grid({
   views,
   onSelect,
+  cover,
 }: {
   views: readonly CellView[];
   onSelect: (i: number) => void;
+  cover?: ReactNode;
 }) {
   const { width } = useWindowDimensions();
   const [space, setSpace] = useState(() => width - 2 * 19);
@@ -112,6 +115,14 @@ export function Grid({
     setSpace(Math.min(w, h));
   }, []);
   const { cell, size } = gridSize(space);
+
+  if (cover) {
+    return (
+      <View style={styles.area} onLayout={onLayout}>
+        <View style={[styles.cover, { width: size, height: size }]}>{cover}</View>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.area} onLayout={onLayout}>
@@ -155,6 +166,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.ink,
     padding: layout.gridThick,
     gap: layout.gridThick,
+  },
+  cover: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: layout.gridThick,
+    borderColor: colors.ink,
+    backgroundColor: colors.sheet,
   },
   band: { flexDirection: 'row', gap: layout.gridThick },
   box: { backgroundColor: colors.rule, gap: layout.gridThin },
