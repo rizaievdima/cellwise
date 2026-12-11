@@ -7,3 +7,4 @@ android/
 docs/
 package-lock.json
 *.md
+src/puzzles/*.json

@@ -49,7 +49,7 @@ docs/               SPEC.md, ROADMAP.md, design/
 ## Engine rules
 
 - Board is an 81-cell array indexed `r * 9 + c`; `0` = empty.
-- Puzzle bank: per difficulty, an array of `{ id, p, s }` where `p` (puzzle, `.` = empty) and `s` (solution) are 81-char strings.
+- Puzzle bank: per difficulty, an array of `{ id, p, s }` where `p` (puzzle, `.` = empty) and `s` (solution) are 81-char strings; ids are `<level>-0001`… (`src/puzzles/format.ts`). Rebuilding with another seed or changed generator code changes which puzzle an id means.
 - Every puzzle has exactly one solution (backtracking solver counts solutions, stops at 2).
 - Difficulty = the hardest technique the human-style solver needs:
   - Easy: naked / hidden singles
@@ -102,6 +102,6 @@ Update this section as scripts are added.
 - `npm test` — all tests (Jest projects: `node` for `src/engine` + `tools`, `app` for `jest-expo`)
 - `npm run lint` — ESLint + Prettier check; `npm run format` — Prettier write
 - `npm run typecheck` — `tsc --noEmit`
-- `npm run generate` — rebuild the puzzle bank (stage 3)
+- `npm run generate` — rebuild the puzzle bank in `src/puzzles/*.json` (about 5 min; `-- --count N --seed S --out DIR`)
 - `npm start` — `expo start --dev-client`
 - `eas build --profile development --platform android` (APK); `--profile development-simulator --platform ios` for the iOS Simulator

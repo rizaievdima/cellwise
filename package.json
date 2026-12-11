@@ -8,7 +8,8 @@
     "lint": "expo lint app src tools",
     "test": "jest",
     "typecheck": "tsc --noEmit",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "generate": "tsx tools/generator/generateBank.ts"
   },
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",
