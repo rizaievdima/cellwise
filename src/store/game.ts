@@ -20,10 +20,23 @@ import {
 } from '@/engine';
 import { pickPuzzle, type PuzzleEntry } from '@/puzzles';
 
+import { useStats } from './stats';
 import { persistStorage } from './storage';
 
 /** Mistakes that end the game while the limit is on (Settings). */
 export const MISTAKE_LIMIT = 3;
+
+/** How a won game ended, for the win screen. */
+export interface WinResult {
+  timeMs: number;
+  /** Best time of the level before this win, or `null` if this is the first. */
+  previousBestMs: number | null;
+}
+
+/** A first win, or faster than the previous best. */
+export function isNewBest(result: WinResult): boolean {
+  return result.previousBestMs === null || result.timeMs < result.previousBestMs;
+}
 
 export interface GameSession {
   puzzleId: string;
@@ -34,6 +47,8 @@ export interface GameSession {
   /** When the clock last started (epoch ms), or `null` while it is stopped. */
   runningSince: number | null;
   hintsUsed: number;
+  /** Set once the board is solved. */
+  result?: WinResult;
 }
 
 export interface GameStoreState {
@@ -83,11 +98,21 @@ function stopped(session: GameSession, now: number): GameSession {
   return { ...session, elapsedMs: elapsedOf(session, now), runningSince: null };
 }
 
-/** Apply a new engine state; a solved board stops the clock for good. */
+/** Apply a new engine state. Solving the board stops the clock for good and counts the win. */
 function withGame(session: GameSession, game: GameState, now: number): GameSession {
   if (game === session.game) return session;
   const next = { ...session, game };
-  return isSolved(game) ? stopped(next, now) : next;
+  if (!isSolved(game)) return next;
+  const done = stopped(next, now);
+  const { previousBestMs } = useStats.getState().recordWin(done.level, done.elapsedMs);
+  return { ...done, result: { timeMs: done.elapsedMs, previousBestMs } };
+}
+
+/** Stats for a new attempt: the game it replaces, if unfinished, ends the streak. */
+function countStart(previous: GameSession | null, level: Difficulty): void {
+  const stats = useStats.getState();
+  if (previous && !isSolved(previous.game)) stats.recordLoss(previous.level);
+  stats.recordStart(level);
 }
 
 function freshSession(level: Difficulty, entry: PuzzleEntry): GameSession {
@@ -128,18 +153,21 @@ export const useGame = create<GameStore>()(
         get().start(level, pickPuzzle(level, new Set(get().played), random));
       },
 
-      start: (level, entry) =>
+      start: (level, entry) => {
+        countStart(get().session, level);
         set((s) => ({
           session: freshSession(level, entry),
           selected: null,
           notesMode: false,
           paused: false,
           played: s.played.includes(entry.id) ? s.played : [...s.played, entry.id],
-        })),
+        }));
+      },
 
       restart: () => {
         const { session } = get();
         if (!session) return;
+        countStart(session, session.level);
         set({
           session: freshSession(session.level, entryOf(session)),
           selected: null,

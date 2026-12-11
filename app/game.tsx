@@ -16,6 +16,9 @@ import { cellViews, formatTime, mistakesText, remainingCounts } from '@/ui/game/
 import { useAppActive } from '@/ui/useAppActive';
 import { useNow } from '@/ui/useNow';
 
+/** Time to see the finished board before the win screen. */
+export const WIN_DELAY_MS = 700;
+
 function parseLevel(value: unknown): Difficulty {
   return DIFFICULTIES.includes(value as Difficulty) ? (value as Difficulty) : 'easy';
 }
@@ -63,6 +66,14 @@ export default function GameScreen() {
   }, [shouldRun, running, startClock, stopClock]);
   useEffect(() => () => useGame.getState().stopClock(), []);
 
+  // A solved board leads to the win screen (5.4 puts the interstitial in between).
+  const solved = !!game && isSolved(game);
+  useEffect(() => {
+    if (!solved || !focused) return;
+    const id = setTimeout(() => router.replace('/win'), WIN_DELAY_MS);
+    return () => clearTimeout(id);
+  }, [solved, focused, router]);
+
   const views = useMemo(
     () =>
       game
@@ -75,7 +86,6 @@ export default function GameScreen() {
 
   if (!session || !game) return <Screen />;
 
-  const solved = isSolved(game);
   const editable = selected !== null && !solved && !isLocked(game, selected);
   const time = formatTime(elapsedOf(session, now));
   const subtitle = `${time} · ${mistakesText(game.mistakes, mistakeLimit ? MISTAKE_LIMIT : null)}`;

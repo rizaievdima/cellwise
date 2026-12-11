@@ -21,6 +21,10 @@ export const colors = {
   accent: '#2B4C8C',
   /** Finished keypad digits and disabled actions. */
   inkMuted: '#8A8274',
+  /** Dotted leaders between a label and its value. */
+  leader: '#A79D8C',
+  /** Body text on sheets (a touch darker than graphite). */
+  inkSoft: '#3B3833',
   /** Mistakes (red pencil, wavy underline). */
   error: '#A8372B',
   highlightSelected: '#E9D58C',

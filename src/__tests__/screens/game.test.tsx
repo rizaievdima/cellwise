@@ -5,7 +5,7 @@ import { EASY } from '@/engine/__tests__/fixtures';
 import { initialGameState, useGame } from '@/store/game';
 import { defaultSettings, useSettings } from '@/store/settings';
 
-import GameScreen from '../../../app/game';
+import GameScreen, { WIN_DELAY_MS } from '../../../app/game';
 
 const mockRouter = { back: jest.fn(), replace: jest.fn(), canGoBack: () => true };
 let mockFocused = true;
@@ -214,5 +214,26 @@ describe('pause', () => {
     await render(<GameScreen />);
     expect(screen.queryByTestId('cell-0')).toBeNull();
     expect(running()).toBe(false);
+  });
+});
+
+describe('solving', () => {
+  it('opens the win screen shortly after the last digit', async () => {
+    jest.useFakeTimers();
+    const { select, input } = useGame.getState();
+    [...EASY.puzzle].forEach((ch, i) => {
+      if (ch === '0' && i !== 0) {
+        select(i);
+        input(Number(EASY.solution[i]));
+      }
+    });
+    await render(<GameScreen />);
+    await fireEvent.press(cell(0));
+    await fireEvent.press(screen.getByTestId('key-4'));
+    expect(running()).toBe(false);
+    expect(mockRouter.replace).not.toHaveBeenCalledWith('/win');
+    await act(() => jest.advanceTimersByTime(WIN_DELAY_MS));
+    expect(mockRouter.replace).toHaveBeenCalledWith('/win');
+    jest.useRealTimers();
   });
 });

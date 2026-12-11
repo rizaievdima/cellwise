@@ -106,4 +106,5 @@ Update this section as scripts are added.
 - `npm run generate` — rebuild the puzzle bank in `src/puzzles/*.json` (about 5 min; `-- --count N --seed S --out DIR`)
 - `npm run validate:bank` — re-check every bank puzzle: one solution, still rated at its level, no duplicates (about 20 s; runs in CI)
 - `npm start` — `expo start --dev-client`
+  After adding a route, start Metro once so `.expo/types/router.d.ts` (typed routes) knows it; until then `typecheck` fails locally on the new href.
 - `eas build --profile development --platform android` (APK); `--profile development-simulator --platform ios` for the iOS Simulator

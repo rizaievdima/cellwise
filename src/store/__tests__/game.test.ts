@@ -1,7 +1,8 @@
 import { EASY } from '@/engine/__tests__/fixtures';
 import { getPuzzles, type PuzzleEntry } from '@/puzzles';
 
-import { elapsedOf, entryOf, initialGameState, useGame } from '../game';
+import { elapsedOf, entryOf, initialGameState, isNewBest, useGame } from '../game';
+import { useStats } from '../stats';
 import { getStorage } from '../storage';
 
 const ENTRY: PuzzleEntry = { id: 'easy-0001', p: EASY.puzzle, s: EASY.solution };
@@ -30,8 +31,16 @@ function fillAllBut(except: number) {
 
 beforeEach(() => {
   useGame.setState(initialGameState);
+  useStats.getState().reset();
   getStorage().remove('game');
 });
+
+/** Solve the started EASY puzzle, the last digit at `now`. */
+function solve(now: number) {
+  fillAllBut(0);
+  useGame.getState().select(0);
+  useGame.getState().input(4, now);
+}
 
 describe('starting games', () => {
   it('starts a puzzle with the clock stopped', () => {
@@ -228,5 +237,51 @@ describe('autosave', () => {
     expect(session().puzzleId).toBe('easy-0001');
     expect(session().runningSince).toBeNull();
     expect({ selected, notesMode }).toEqual({ selected: 0, notesMode: true });
+  });
+});
+
+describe('stats', () => {
+  const easy = () => useStats.getState().levels.easy;
+
+  it('counts a dealt game as played', () => {
+    startEasy();
+    expect(easy().played).toBe(1);
+  });
+
+  it('records a win with its time and the previous best', () => {
+    startEasy();
+    useGame.getState().startClock(T0);
+    solve(T0 + 300_000);
+    expect(session().result).toEqual({ timeMs: 300_000, previousBestMs: null });
+    expect(isNewBest(session().result!)).toBe(true);
+    expect(easy()).toMatchObject({ won: 1, bestMs: 300_000, currentStreak: 1 });
+
+    startEasy();
+    useGame.getState().startClock(T0);
+    solve(T0 + 400_000);
+    expect(session().result).toEqual({ timeMs: 400_000, previousBestMs: 300_000 });
+    expect(isNewBest(session().result!)).toBe(false);
+    expect(easy()).toMatchObject({ played: 2, won: 2, bestMs: 300_000, currentStreak: 2 });
+  });
+
+  it('counts a win made by a hint', () => {
+    startEasy();
+    fillAllBut(0);
+    useGame.getState().select(0);
+    useGame.getState().hint(T0);
+    expect(session().result).toBeDefined();
+    expect(easy().won).toBe(1);
+  });
+
+  it('ends the streak when an unfinished game is replaced or restarted', () => {
+    startEasy();
+    solve(T0);
+    startEasy(); // previous game was won: streak stays
+    expect(easy().currentStreak).toBe(1);
+    useGame.getState().restart(); // unfinished: streak ends, new attempt counts
+    expect(easy()).toMatchObject({ played: 3, currentStreak: 0, bestStreak: 1 });
+    useGame.getState().newGame('hard');
+    expect(easy().currentStreak).toBe(0);
+    expect(useStats.getState().levels.hard.played).toBe(1);
   });
 });

@@ -53,6 +53,17 @@ export const strings = {
     keyLabel: (d: number, left: number) =>
       left === 0 ? `Digit ${d}, all placed` : `Digit ${d}, ${left} left`,
   },
+  win: {
+    title: 'Solved.',
+    time: 'Time',
+    mistakes: 'Mistakes',
+    hints: 'Hints',
+    previousBest: 'Previous best',
+    noValue: '—',
+    newBest: 'New best',
+    newGame: (level: string) => `New game · ${level}`,
+    home: 'Home',
+  },
   common: {
     back: 'Back',
     comingSoon: 'Coming soon',
