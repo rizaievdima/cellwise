@@ -25,7 +25,8 @@ Store title: **Cellwise: Sudoku Logic**. Bundle ID / Android package: `app.sudok
 - Ads: react-native-google-mobile-ads (AdMob; consent via `AdsConsent` / UMP; ATT on iOS)
 - Purchases: RevenueCat (`react-native-purchases`), non-consumable `remove_ads`
 - Firebase via `@react-native-firebase`: Analytics, Crashlytics, Remote Config
-- Tests: Jest (`jest-expo` preset); engine and generator tests must also run in plain Node
+- Tests: Jest (`jest-expo` preset); engine and generator tests must also run in plain Node. Screen tests use `@testing-library/react-native` and live in `src/__tests__/screens` — never under `app/` (expo-router bundles every file there as a route)
+- Icons, the wavy error underline and the paper grain: `react-native-svg`
 - Node scripts in `tools/` run with `tsx`; Node types from `@types/node` 24 (dev dependencies)
 - Builds: EAS Build / EAS Submit. Native modules mean a **development build**, not Expo Go.
 - Continuous Native Generation: `ios/` and `android/` are generated, never committed (keep them in `.gitignore`) and never edited by hand. Native settings go only through `app.config.ts` and config plugins (AdMob, Firebase, expo-build-properties). Don't run `expo prebuild` as part of a task unless Dmytro asks; EAS runs it during the build.

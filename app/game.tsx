@@ -1,34 +1,101 @@
-import { Link } from 'expo-router';
-import { StyleSheet, Text } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useMemo } from 'react';
+import { StyleSheet } from 'react-native';
 
+import { DIFFICULTIES, canUndo, isLocked, isSolved, type Difficulty } from '@/engine';
+import { pickPuzzle } from '@/puzzles';
+import { MISTAKE_LIMIT, elapsedOf, useGame } from '@/store/game';
+import { useSettings } from '@/store/settings';
 import { strings } from '@/strings';
 import { Screen } from '@/ui/Screen';
-import { colors, layout, type } from '@/ui/theme';
+import { ActionsRow } from '@/ui/game/ActionsRow';
+import { GameHeader } from '@/ui/game/GameHeader';
+import { Grid } from '@/ui/game/Grid';
+import { Keypad } from '@/ui/game/Keypad';
+import { cellViews, formatTime, mistakesText, remainingCounts } from '@/ui/game/model';
+import { useNow } from '@/ui/useNow';
+
+function parseLevel(value: unknown): Difficulty {
+  return DIFFICULTIES.includes(value as Difficulty) ? (value as Difficulty) : 'easy';
+}
 
 export default function GameScreen() {
+  const params = useLocalSearchParams<{ level?: string }>();
+  const router = useRouter();
+
+  const session = useGame((s) => s.session);
+  const selected = useGame((s) => s.selected);
+  const notesMode = useGame((s) => s.notesMode);
+  const start = useGame((s) => s.start);
+  const select = useGame((s) => s.select);
+  const input = useGame((s) => s.input);
+  const eraseSelected = useGame((s) => s.eraseSelected);
+  const undoMove = useGame((s) => s.undoMove);
+  const toggleNotesMode = useGame((s) => s.toggleNotesMode);
+  const hint = useGame((s) => s.hint);
+  const startClock = useGame((s) => s.startClock);
+  const stopClock = useGame((s) => s.stopClock);
+
+  const highlightPeers = useSettings((s) => s.highlightPeers);
+  const highlightSameDigit = useSettings((s) => s.highlightSameDigit);
+  const mistakeLimit = useSettings((s) => s.mistakeLimit);
+
+  const level = parseLevel(params.level);
+  useEffect(() => {
+    if (!session) start(level, pickPuzzle(level, new Set()));
+  }, [session, level, start]);
+
+  useEffect(() => {
+    startClock();
+    return () => stopClock();
+  }, [startClock, stopClock]);
+
+  const game = session?.game;
+  const views = useMemo(
+    () =>
+      game
+        ? cellViews(game, selected, { peers: highlightPeers, sameDigit: highlightSameDigit })
+        : [],
+    [game, selected, highlightPeers, highlightSameDigit],
+  );
+  const remaining = useMemo(() => (game ? remainingCounts(game) : []), [game]);
+  const now = useNow(session?.runningSince != null);
+
+  if (!session || !game) return <Screen />;
+
+  const solved = isSolved(game);
+  const editable = selected !== null && !solved && !isLocked(game, selected);
+  const subtitle = `${formatTime(elapsedOf(session, now))} · ${mistakesText(
+    game.mistakes,
+    mistakeLimit ? MISTAKE_LIMIT : null,
+  )}`;
+
   return (
-    <Screen>
-      <Text style={type.title}>{strings.screens.game}</Text>
-      <Text style={[type.body, styles.body]}>{strings.common.comingSoon}</Text>
-      <Link href="/" dismissTo style={[type.button, styles.link]}>
-        {strings.common.back}
-      </Link>
+    <Screen style={styles.screen}>
+      <GameHeader
+        title={strings.levels[session.level]}
+        subtitle={subtitle}
+        onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+        onPause={() => (session.runningSince === null ? startClock() : stopClock())}
+      />
+      <Grid views={views} onSelect={select} />
+      <ActionsRow
+        canUndo={canUndo(game) && !solved}
+        canErase={
+          editable && (game.board.values[selected] !== 0 || game.board.notes[selected] !== 0)
+        }
+        canHint={editable}
+        notesMode={notesMode}
+        onUndo={undoMove}
+        onErase={eraseSelected}
+        onToggleNotes={toggleNotesMode}
+        onHint={() => hint()}
+      />
+      <Keypad remaining={remaining} onDigit={(d) => input(d)} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  body: { marginTop: 8 },
-  link: {
-    marginTop: 24,
-    alignSelf: 'flex-start',
-    minHeight: layout.touchTarget,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderWidth: layout.border,
-    borderColor: colors.ink,
-    borderRadius: layout.radius,
-    backgroundColor: colors.sheet,
-    color: colors.accent,
-  },
+  screen: { paddingHorizontal: 19, paddingTop: 6, paddingBottom: 16, gap: 16 },
 });

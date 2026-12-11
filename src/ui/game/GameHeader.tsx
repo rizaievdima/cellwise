@@ -1,0 +1,69 @@
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { strings } from '@/strings';
+
+import { BackIcon, PauseIcon } from '../icons';
+import { colors, fonts } from '../theme';
+
+/** Back, level with time and mistakes, Pause. */
+export function GameHeader({
+  title,
+  subtitle,
+  onBack,
+  onPause,
+}: {
+  title: string;
+  subtitle: string;
+  onBack: () => void;
+  onPause: () => void;
+}) {
+  return (
+    <View style={styles.header}>
+      <Pressable
+        testID="header-back"
+        onPress={onBack}
+        accessibilityRole="button"
+        accessibilityLabel={strings.common.back}
+        style={styles.button}
+        hitSlop={4}
+      >
+        <BackIcon />
+      </Pressable>
+      <View style={styles.center} accessible accessibilityRole="header">
+        <Text style={styles.title}>{title}</Text>
+        <Text testID="header-subtitle" style={styles.subtitle}>
+          {subtitle}
+        </Text>
+      </View>
+      <Pressable
+        testID="header-pause"
+        onPress={onPause}
+        accessibilityRole="button"
+        accessibilityLabel={strings.game.pause}
+        style={styles.button}
+        hitSlop={4}
+      >
+        <PauseIcon />
+      </Pressable>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  header: {
+    height: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  button: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  center: { alignItems: 'center', gap: 2 },
+  title: { fontFamily: fonts.serifSemiBold, fontSize: 18, lineHeight: 22, color: colors.ink },
+  subtitle: {
+    fontFamily: fonts.sans,
+    fontSize: 13,
+    lineHeight: 16,
+    color: colors.graphite,
+    fontVariant: ['tabular-nums'],
+  },
+});

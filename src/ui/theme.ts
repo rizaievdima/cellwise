@@ -7,6 +7,8 @@ import type { TextStyle } from 'react-native';
 export const colors = {
   /** Background (the mockups add a subtle dot grain on top). */
   paper: '#F5F1E8',
+  /** Dot grain on the paper background. */
+  grain: 'rgba(70, 55, 30, 0.05)',
   /** Sheets, cells, keys. */
   sheet: '#FBF8F1',
   /** Text, thick grid lines, borders. */
@@ -17,6 +19,8 @@ export const colors = {
   rule: '#CBBFA8',
   /** User digits, primary buttons. */
   accent: '#2B4C8C',
+  /** Finished keypad digits and disabled actions. */
+  inkMuted: '#8A8274',
   /** Mistakes (red pencil, wavy underline). */
   error: '#A8372B',
   highlightSelected: '#E9D58C',
