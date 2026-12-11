@@ -1,4 +1,3 @@
-/// <reference types="node" />
 /**
  * Rebuild the puzzle bank: `npm run generate [-- --count 2000 --seed 2026 --out src/puzzles]`.
  * Writes `<out>/<level>.json` for each level: an array of `{ id, p, s }`, one puzzle per line.

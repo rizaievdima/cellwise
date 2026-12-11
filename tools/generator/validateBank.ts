@@ -1,4 +1,3 @@
-/// <reference types="node" />
 /**
  * Re-check the bank: `npm run validate:bank [-- --count 2000 --dir src/puzzles]`.
  * Exits with code 1 and lists the problems if any puzzle fails.
