@@ -3,7 +3,7 @@
 `[ ]` todo · `[x]` done. **(manual)** = Dmytro does it (accounts, payments, consoles).
 Claude Code ticks coding items after their "Done when" is met and adds a one-line note if anything changed.
 
-Progress: stage 0 — 0/8 · 1 — 6/6 · 2 — 9/9 · 3 — 4/4 · 4 — 6/11 · 5 — 0/7 · 6 — 0/4 · 7 — 0/4
+Progress: stage 0 — 0/8 · 1 — 6/6 · 2 — 9/9 · 3 — 4/4 · 4 — 7/11 · 5 — 0/7 · 6 — 0/4 · 7 — 0/4
 
 ## 0. Accounts and admin (manual, in parallel with code)
 
@@ -85,7 +85,8 @@ Done when (each item): unit tests pass, including at least one known grid per te
   Note: the sheet slides up (RN `Animated`) over a dim scrim and hides the board from screen readers; the clock stops. Second chance adds an extra life per use (`extraLives`, so the header reads "3 of 4 mistakes" and the next sheet "Four mistakes."); it is not limited and calls the store directly until 4.9 / 5.3. New game deals another puzzle of the same level right away instead of going Home. With the limit off the sheet never shows.
 - [x] 4.6 Home: Continue card, difficulty list, Stats / Settings / Remove ads, banner slot.
   Note: Continue shows only for an unfinished game (level · time · mistakes, counting second chances). Picking a level while a game is in progress asks first (system alert: Cancel / New game), since the old game then counts as a loss for the streak. Remove ads shows "Coming soon" until 5.5. `src/ads/BannerSlot.tsx` renders nothing until 5.2.
-- [ ] 4.7 Stats per difficulty: played, won %, best and average time, current and best streak.
+- [x] 4.7 Stats per difficulty: played, won %, best and average time, current and best streak.
+  Note: opens on the tab of the current (or last) game's level, Easy otherwise. "Played" counts every dealt game, so a game in progress lowers the win %; times show "—" until the first win. Shared `PageHeader` (back + title) for Stats and Settings; back falls back to Home.
 - [ ] 4.8 Settings: mistake limit, highlights, sounds, haptics, theme, purchases, privacy rows.
 - [ ] 4.9 Wallet store (`balance`, `earn`, `spend`) used by Hint and Second chance.
 - [ ] 4.10 Haptics and small animations (digit placed, row / column / box completed).

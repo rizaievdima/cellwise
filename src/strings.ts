@@ -31,6 +31,16 @@ export const strings = {
     replaceBody: (level: string) => `Your ${level} game in progress will end.`,
     cancel: 'Cancel',
   },
+  stats: {
+    levels: 'Difficulty',
+    played: 'Played',
+    won: 'Won',
+    bestTime: 'Best time',
+    averageTime: 'Average time',
+    currentStreak: 'Current streak',
+    bestStreak: 'Best streak',
+    noValue: '—',
+  },
   levelNotes: {
     easy: 'Singles only',
     medium: 'Pairs and pointing pairs',
