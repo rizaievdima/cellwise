@@ -237,3 +237,67 @@ describe('solving', () => {
     jest.useRealTimers();
   });
 });
+
+describe('three mistakes', () => {
+  /** Three wrong digits in cell 0 (solution 4). */
+  async function makeThreeMistakes() {
+    await fireEvent.press(cell(0));
+    for (const d of [5, 6, 7]) await fireEvent.press(screen.getByTestId(`key-${d}`));
+  }
+
+  it('slides the sheet over the board on the third mistake', async () => {
+    await render(<GameScreen />);
+    await fireEvent.press(cell(0));
+    await fireEvent.press(screen.getByTestId('key-5'));
+    await fireEvent.press(screen.getByTestId('key-6'));
+    expect(screen.queryByTestId('lose-sheet')).toBeNull();
+    await fireEvent.press(screen.getByTestId('key-7'));
+    expect(screen.getByTestId('lose-sheet')).toBeTruthy();
+    expect(screen.getByText('Three mistakes.')).toBeTruthy();
+    expect(screen.getByText('Keep going from this exact spot with one extra life.')).toBeTruthy();
+    expect(running()).toBe(false);
+    // The board behind the sheet is hidden from screen readers and turned off.
+    expect(screen.queryByTestId('key-1')).toBeNull();
+    expect(screen.getByTestId('key-1', { includeHiddenElements: true })).toBeDisabled();
+  });
+
+  it('keeps going with one extra life after Second chance', async () => {
+    await render(<GameScreen />);
+    await makeThreeMistakes();
+    await fireEvent.press(screen.getByTestId('lose-second-chance'));
+    expect(screen.queryByTestId('lose-sheet')).toBeNull();
+    expect(label(0)).toBe('Row 1, column 1, 7, wrong');
+    expect(screen.getByTestId('header-subtitle')).toHaveTextContent('00:00 · 3 of 4 mistakes');
+    expect(running()).toBe(true);
+    await fireEvent.press(screen.getByTestId('key-8'));
+    expect(screen.getByText('Four mistakes.')).toBeTruthy();
+  });
+
+  it('restarts the same puzzle', async () => {
+    await render(<GameScreen />);
+    await makeThreeMistakes();
+    await fireEvent.press(screen.getByTestId('lose-restart'));
+    expect(screen.queryByTestId('lose-sheet')).toBeNull();
+    expect(label(0)).toBe('Row 1, column 1, empty');
+    expect(useGame.getState().session!.puzzleId).toBe('easy-0001');
+    expect(screen.getByTestId('header-subtitle')).toHaveTextContent('00:00 · 0 of 3 mistakes');
+  });
+
+  it('deals a new game of the same level', async () => {
+    await render(<GameScreen />);
+    await makeThreeMistakes();
+    await fireEvent.press(screen.getByTestId('lose-new-game'));
+    const { session } = useGame.getState();
+    expect(session!.puzzleId).not.toBe('easy-0001');
+    expect(session!.level).toBe('easy');
+    expect(screen.queryByTestId('lose-sheet')).toBeNull();
+  });
+
+  it('never shows with the mistake limit off', async () => {
+    useSettings.setState({ mistakeLimit: false });
+    await render(<GameScreen />);
+    await makeThreeMistakes();
+    expect(screen.queryByTestId('lose-sheet')).toBeNull();
+    expect(screen.getByTestId('header-subtitle')).toHaveTextContent('00:00 · 3 mistakes');
+  });
+});

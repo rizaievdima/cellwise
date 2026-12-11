@@ -1,7 +1,15 @@
 import { EASY } from '@/engine/__tests__/fixtures';
 import { getPuzzles, type PuzzleEntry } from '@/puzzles';
 
-import { elapsedOf, entryOf, initialGameState, isNewBest, useGame } from '../game';
+import {
+  elapsedOf,
+  entryOf,
+  initialGameState,
+  isNewBest,
+  isOutOfMistakes,
+  mistakeAllowance,
+  useGame,
+} from '../game';
 import { useStats } from '../stats';
 import { getStorage } from '../storage';
 
@@ -283,5 +291,39 @@ describe('stats', () => {
     useGame.getState().newGame('hard');
     expect(easy().currentStreak).toBe(0);
     expect(useStats.getState().levels.hard.played).toBe(1);
+  });
+});
+
+describe('mistake limit', () => {
+  function mistakes(n: number) {
+    useGame.getState().select(0);
+    for (let k = 0; k < n; k++) useGame.getState().input(5 + (k % 4));
+  }
+
+  it('is used up at three mistakes while the limit is on', () => {
+    startEasy();
+    mistakes(2);
+    expect(isOutOfMistakes(session(), true)).toBe(false);
+    mistakes(1);
+    expect(isOutOfMistakes(session(), true)).toBe(true);
+    expect(isOutOfMistakes(session(), false)).toBe(false);
+  });
+
+  it('allows one more mistake per second chance', () => {
+    startEasy();
+    mistakes(3);
+    useGame.getState().secondChance();
+    expect(mistakeAllowance(session())).toBe(4);
+    expect(isOutOfMistakes(session(), true)).toBe(false);
+    mistakes(1);
+    expect(isOutOfMistakes(session(), true)).toBe(true);
+  });
+
+  it('starts over with no extra lives after a restart', () => {
+    startEasy();
+    mistakes(3);
+    useGame.getState().secondChance();
+    useGame.getState().restart();
+    expect(mistakeAllowance(session())).toBe(3);
   });
 });

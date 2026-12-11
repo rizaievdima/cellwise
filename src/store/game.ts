@@ -47,6 +47,8 @@ export interface GameSession {
   /** When the clock last started (epoch ms), or `null` while it is stopped. */
   runningSince: number | null;
   hintsUsed: number;
+  /** Second chances taken: each allows one more mistake. Missing in older saves = 0. */
+  extraLives?: number;
   /** Set once the board is solved. */
   result?: WinResult;
 }
@@ -80,12 +82,24 @@ export interface GameActions {
   resume: () => void;
   /** Reveal the correct digit in the selected cell. */
   hint: (now?: number) => void;
+  /** One more mistake allowed, keeping the board as it is (after a rewarded ad). */
+  secondChance: () => void;
   /** The game screen runs the clock while it is in front, the app is active and not paused. */
   stopClock: (now?: number) => void;
   startClock: (now?: number) => void;
 }
 
 export type GameStore = GameStoreState & GameActions;
+
+/** Mistakes this game may take: the limit plus one per second chance. */
+export function mistakeAllowance(session: GameSession): number {
+  return MISTAKE_LIMIT + (session.extraLives ?? 0);
+}
+
+/** The mistake limit is on and used up: the game waits on the three-mistakes sheet. */
+export function isOutOfMistakes(session: GameSession, limitOn: boolean): boolean {
+  return limitOn && !isSolved(session.game) && session.game.mistakes >= mistakeAllowance(session);
+}
 
 /** Play time so far, counting the running stretch up to `now`. */
 export function elapsedOf(session: GameSession, now = Date.now()): number {
@@ -209,6 +223,12 @@ export const useGame = create<GameStore>()(
         if (!session || selected === null || isLocked(session.game, selected)) return;
         const game = setDigit(session.game, selected, session.game.solution[selected]);
         set({ session: { ...withGame(session, game, now), hintsUsed: session.hintsUsed + 1 } });
+      },
+
+      secondChance: () => {
+        const { session } = get();
+        if (!session) return;
+        set({ session: { ...session, extraLives: (session.extraLives ?? 0) + 1 } });
       },
 
       stopClock: (now = Date.now()) => {

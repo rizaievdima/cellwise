@@ -7,3 +7,9 @@ jest.mock('react-native-nitro-modules', () => ({
     },
   },
 }));
+
+// Safe-area hooks need a provider; the library's mock gives fixed insets without one.
+jest.mock(
+  'react-native-safe-area-context',
+  () => jest.requireActual('react-native-safe-area-context/jest/mock').default,
+);

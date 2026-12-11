@@ -3,7 +3,7 @@ import { useEffect, useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { DIFFICULTIES, canUndo, isLocked, isSolved, type Difficulty } from '@/engine';
-import { MISTAKE_LIMIT, elapsedOf, useGame } from '@/store/game';
+import { elapsedOf, isOutOfMistakes, mistakeAllowance, useGame } from '@/store/game';
 import { useSettings } from '@/store/settings';
 import { strings } from '@/strings';
 import { Screen } from '@/ui/Screen';
@@ -11,6 +11,7 @@ import { ActionsRow } from '@/ui/game/ActionsRow';
 import { GameHeader } from '@/ui/game/GameHeader';
 import { Grid } from '@/ui/game/Grid';
 import { Keypad } from '@/ui/game/Keypad';
+import { LoseSheet } from '@/ui/game/LoseSheet';
 import { PausedCover } from '@/ui/game/PausedCover';
 import { cellViews, formatTime, mistakesText, remainingCounts } from '@/ui/game/model';
 import { useAppActive } from '@/ui/useAppActive';
@@ -40,6 +41,8 @@ export default function GameScreen() {
   const hint = useGame((s) => s.hint);
   const pause = useGame((s) => s.pause);
   const resume = useGame((s) => s.resume);
+  const restart = useGame((s) => s.restart);
+  const secondChance = useGame((s) => s.secondChance);
   const startClock = useGame((s) => s.startClock);
   const stopClock = useGame((s) => s.stopClock);
 
@@ -54,11 +57,12 @@ export default function GameScreen() {
   }, [session, level, newGame]);
 
   // The clock runs only while this screen is in front, the app is in the foreground, the
-  // player has not paused and the board is unsolved.
+  // player has not paused, the board is unsolved and mistakes are not used up.
   const game = session?.game;
+  const lost = !!session && isOutOfMistakes(session, mistakeLimit);
   const focused = useIsFocused();
   const appActive = useAppActive();
-  const shouldRun = !!game && focused && appActive && !paused && !isSolved(game);
+  const shouldRun = !!game && focused && appActive && !paused && !lost && !isSolved(game);
   const running = session?.runningSince != null;
   useEffect(() => {
     if (shouldRun && !running) startClock();
@@ -86,12 +90,26 @@ export default function GameScreen() {
 
   if (!session || !game) return <Screen />;
 
-  const editable = selected !== null && !solved && !isLocked(game, selected);
+  const editable = selected !== null && !solved && !lost && !isLocked(game, selected);
   const time = formatTime(elapsedOf(session, now));
-  const subtitle = `${time} · ${mistakesText(game.mistakes, mistakeLimit ? MISTAKE_LIMIT : null)}`;
+  const allowance = mistakeLimit ? mistakeAllowance(session) : null;
+  const subtitle = `${time} · ${mistakesText(game.mistakes, allowance)}`;
+  const locked = paused || lost;
 
   return (
-    <Screen style={styles.screen}>
+    <Screen
+      style={styles.screen}
+      overlay={
+        lost ? (
+          <LoseSheet
+            mistakes={game.mistakes}
+            onSecondChance={secondChance}
+            onRestart={restart}
+            onNewGame={() => newGame(session.level)}
+          />
+        ) : undefined
+      }
+    >
       <GameHeader
         title={strings.levels[session.level]}
         subtitle={subtitle}
@@ -109,7 +127,7 @@ export default function GameScreen() {
         }
       />
       <ActionsRow
-        disabled={paused}
+        disabled={locked}
         canUndo={canUndo(game) && !solved}
         canErase={
           editable && (game.board.values[selected] !== 0 || game.board.notes[selected] !== 0)
@@ -121,7 +139,7 @@ export default function GameScreen() {
         onToggleNotes={toggleNotesMode}
         onHint={() => hint()}
       />
-      <Keypad remaining={remaining} onDigit={(d) => input(d)} disabled={paused} />
+      <Keypad remaining={remaining} onDigit={(d) => input(d)} disabled={locked} />
     </Screen>
   );
 }

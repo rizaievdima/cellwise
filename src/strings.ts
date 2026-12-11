@@ -1,3 +1,16 @@
+const NUMBER_WORDS: Record<number, string> = {
+  1: 'One',
+  2: 'Two',
+  3: 'Three',
+  4: 'Four',
+  5: 'Five',
+  6: 'Six',
+  7: 'Seven',
+  8: 'Eight',
+  9: 'Nine',
+  10: 'Ten',
+};
+
 /** All user-facing copy lives here so i18n can be added later. */
 export const strings = {
   appName: 'Cellwise',
@@ -52,6 +65,14 @@ export const strings = {
     keyDone: 'done',
     keyLabel: (d: number, left: number) =>
       left === 0 ? `Digit ${d}, all placed` : `Digit ${d}, ${left} left`,
+  },
+  lose: {
+    title: (n: number) => `${NUMBER_WORDS[n] ?? n} mistakes.`,
+    body: 'Keep going from this exact spot with one extra life.',
+    secondChance: 'Second chance',
+    watchAd: 'Watch a short ad',
+    restart: 'Restart this puzzle',
+    newGame: 'New game',
   },
   win: {
     title: 'Solved.',
